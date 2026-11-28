@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Born in the dark · The mark · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.foto { left: 300px; top: 0; width: 494px; height: 578px; background: var(--p-900); overflow: hidden; cursor: pointer; }
+.foto > svg { width: 100%; height: 100%; }
+.foto__colonne { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.foto__colonne i { display: block; height: 100%; background: var(--carta); transform-origin: 50% 0; }
+.foto-dida { left: 324px; top: 548px; color: rgba(246,247,243,.62); pointer-events: none; }
+.foto-dida b { color: rgba(255,178,122,.9); }
+.titolo { left: 34px; top: 106px; font-size: 84px; color: var(--carta); mix-blend-mode: difference; cursor: default; }
+.titolo .rientro { padding-left: 58px; } .titolo .dentro { padding-left: 150px; }
+.pellicola { left: -14px; top: 606px; width: 822px; height: 132px; transform: rotate(-2.1deg); filter: drop-shadow(0 5px 7px rgba(40,25,5,.28)); cursor: ew-resize; }
+.curve { left: 34px; top: 788px; width: 262px; height: 246px; }
+.curve > svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <pre class="trama" id="trama" style="left:-40px;top:742px;transform:rotate(-3.2deg);transform-origin:0 0"></pre>
+
+  <div class="a foto tocca" id="foto-box" data-tieni>
+    <svg id="foto" viewBox="0 0 494 578"></svg>
+    <div class="foto__colonne" id="colonne"><i style="width:22%"></i><i style="width:18%"></i><i style="width:38%"></i><i style="width:22%"></i></div>
+  </div>
+  <div class="a dida foto-dida" id="dida">Home loader, live. Frame at <b id="istante">0.00 s</b></div>
+
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The mark</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Born</span></span><span class="riga rientro"><span>in the</span></span><span class="riga dentro"><span>dark</span></span></h1>
+
+  <div class="a testo" id="testo" style="left:40px;top:368px;width:236px">
+    <p>Every first visit to Animorio starts in the dark. A warm light comes on and breathes, and at its centre the mark builds itself: a keyframe, cut like a gem.</p>
+    <p>Then it flies to its place, and the letters leave from its wake. <em>Once per visit, at one and a half speed.</em></p>
+  </div>
+
+  <div id="campioni"></div>
+  <svg class="a pellicola" id="pellicola" viewBox="0 0 822 132" data-tieni></svg>
+  <div class="foglietto millimetrata curve" id="millimetrata" style="transform:rotate(-1.6deg)"><svg id="curve" width="262" height="246"></svg></div>
+
+  <div class="codice" id="codice" style="left:548px;top:812px;width:214px;transform:rotate(2.2deg)"><span class="c">/* the shutter: four columns,
+   the wide one goes first */</span>
+<span class="k">const</span> ORDINE = [<span class="n">2</span>, <span class="n">0</span>, <span class="n">3</span>, <span class="n">1</span>];
+<span class="c">/* widths */</span>  <span class="n">22</span> / <span class="n">18</span> / <span class="n">38</span> / <span class="n">22</span>
+<span class="k">ease</span>: <span class="n">'expo.inOut'</span>, stagger: <span class="n">0.06</span></div>
+
+  <div id="bozze"></div>
+  <div class="a piede" style="left:40px" data-entra>THE MARK</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+/* ---- valori da cambiare ---- */
+const PAUSA_FRA_I_GIRI = 2.6;    /* secondi fra una nascita del marchio e la successiva */
+const DURATA_NASCITA = 1.6;      /* la parte del caricamento che si vede nella foto */
+
+AB.avvia((tl) => {
+const { $, $$, el, html, FERMO, RIDOTTO, HOVER, penne } = AB;
+const ORDINE = [2, 0, 3, 1];
+
+/* ---- la foto, dal vivo ---- */
+const foto = (function () {
+  const s = $('#foto');
+  const defs = el('defs', {}, s);
+  const rg = el('radialGradient', { id: 'luce', cx: '.5', cy: '.47', r: '.62' }, defs);
+  [['0', '#7a4a1e'], ['.22', '#3d2b16'], ['.5', '#0d2f2c'], ['1', '#031615']].forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, rg));
+  const rg2 = el('radialGradient', { id: 'alone', cx: '.5', cy: '.5', r: '.5' }, defs);
+  [['0', '#ffb27a', .5], ['.45', '#ff8a3d', .12], ['1', '#ff8a3d', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, rg2));
+  const an = el('linearGradient', { id: 'anam', x1: '0', x2: '1' }, defs);
+  [['0', 0], ['.5', .55], ['1', 0]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#ffd9b0', 'stop-opacity': a }, an));
+  const fm = el('filter', { id: 'mosso', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs); el('feGaussianBlur', { stdDeviation: '14' }, fm);
+  const fgr = el('filter', { id: 'grfoto' }, defs);
+  el('feTurbulence', { type: 'fractalNoise', baseFrequency: '1.1', numOctaves: 2, seed: 3 }, fgr);
+  el('feColorMatrix', { values: '0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .55 -.2' }, fgr);
+  const vg = el('radialGradient', { id: 'vigna', cx: '.5', cy: '.48', r: '.75' }, defs);
+  [['.55', 0], ['1', .55]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#000', 'stop-opacity': a }, vg));
+
+  el('rect', { width: 494, height: 578, fill: '#041b1a' }, s);
+  const luce = el('rect', { width: 494, height: 578, fill: 'url(#luce)' }, s);
+  const alone = el('ellipse', { cx: 250, cy: 270, rx: 230, ry: 210, fill: 'url(#alone)' }, s);
+  const anam = el('g', {}, s);
+  el('rect', { x: 0, y: 266, width: 494, height: 3, fill: 'url(#anam)' }, anam);
+  el('rect', { x: 40, y: 262, width: 414, height: 11, fill: 'url(#anam)', opacity: .25, filter: 'url(#mosso)' }, anam);
+  const grande = el('g', { transform: 'translate(250 268) scale(9.4) translate(-16 -16)' }, s);
+  const r = AB.rombo(grande);
+  const lampo = AB.lampoIn(grande);
+  el('rect', { width: 494, height: 578, filter: 'url(#grfoto)', opacity: .35 }, s);
+  el('rect', { width: 494, height: 578, fill: 'url(#vigna)' }, s);
+
+  const t = AB.nascita(r, lampo, DURATA_NASCITA);
+  t.fromTo([luce, alone], { opacity: 0 }, { opacity: 1, duration: 1.6, ease: 'sine.out', immediateRender: true }, 0)
+    .fromTo(alone, { scale: .55, transformOrigin: '50% 50%' }, { scale: 1, duration: 1.6, ease: 'sine.out', immediateRender: true }, 0)
+    .fromTo(anam, { scaleX: 0, opacity: 0, transformOrigin: '50% 50%' }, { scaleX: 1, opacity: 1, duration: 0.9, ease: 'power2.out', immediateRender: true }, 0.8);
+  const istante = $('#istante');
+  t.eventCallback('onUpdate', () => { istante.textContent = t.time().toFixed(2) + ' s'; });
+  const respiro = RIDOTTO || FERMO ? null : gsap.to(alone, { attr: { rx: 244, ry: 222 }, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
+  let giro = null;
+  const gira = (da = 0) => {
+    if (RIDOTTO) { t.progress(1); return; }
+    giro && giro.kill();
+    t.seek(da).play();
+    t.eventCallback('onComplete', () => { giro = gsap.delayedCall(PAUSA_FRA_I_GIRI, () => gira(0)); });
+  };
+  return { t, gira, ferma: () => { giro && giro.kill(); t.pause(); }, respiro };
+})();
+
+/* ---- la pellicola: sette istanti; ci si scorre sopra come in moviola ---- */
+const ISTANTI = [0.12, 0.24, 0.36, 0.5, 0.72, 0.95, 1.4];
+const pell = (function () {
+  const s = $('#pellicola');
+  const fondo = el('g', {}, s);
+  el('rect', { x: 0, y: 0, width: 822, height: 132, fill: '#16130f', rx: 1.5 }, fondo);
+  for (let x = 8; x < 822; x += 17) { el('rect', { x, y: 7, width: 8, height: 6, rx: 1.4, fill: '#ece4d6', opacity: .9 }, fondo); el('rect', { x, y: 119, width: 8, height: 6, rx: 1.4, fill: '#ece4d6', opacity: .9 }, fondo); }
+  const largo = 106, passo = 114, x0 = 18;
+  const fotogrammi = ISTANTI.map((t, i) => {
+    const x = x0 + i * passo;
+    const fg = el('g', {}, s);
+    const defs = el('defs', {}, fg);
+    const rg = el('radialGradient', { id: 'fl' + i, cx: '.5', cy: '.5', r: '.7' }, defs);
+    [['0', '#5a3a1a'], ['.5', '#0d2f2c'], ['1', '#041b1a']].forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, rg));
+    const cl = el('clipPath', { id: 'fc' + i }, defs); el('rect', { x, y: 20, width: largo, height: 92 }, cl);
+    const fr = el('g', { 'clip-path': `url(#fc${i})` }, fg);
+    el('rect', { x, y: 20, width: largo, height: 92, fill: '#041b1a' }, fr);
+    el('rect', { x, y: 20, width: largo, height: 92, fill: `url(#fl${i})`, opacity: gsap.parseEase('sine.out')(Math.min(1, t / 1.6)) }, fr);
+    const g = el('g', { transform: `translate(${x + largo / 2} 66) scale(1.85) translate(-16 -16)` }, fr);
+    const r = AB.rombo(g);
+    AB.nascita(r, AB.lampoIn(g)).seek(t);
+    const lab = el('text', { x: x + 3, y: 117.6, fill: '#ece4d6', 'font-family': 'Mona Sans', 'font-size': 7.6, 'font-weight': 620, opacity: .85 }, fg);
+    lab.textContent = t.toFixed(2) + ' s';
+    return fg;
+  });
+  const testina = el('g', { opacity: 0, 'pointer-events': 'none' }, s);
+  el('rect', { x: -1, y: 14, width: 2, height: 104, fill: '#ff8a3d' }, testina);
+  el('path', { d: 'M-5 10 5 10 0 16Z', fill: '#ff8a3d' }, testina);
+  return { s, fotogrammi, testina, x0, largo: (ISTANTI.length - 1) * passo + largo };
+})();
+
+/* ---- i campioni ---- */
+const campioni = (function () {
+  const box = $('#campioni');
+  const C = [
+    ['#072a29', 'Petrol night', '072a29', 708, 330, 6],
+    ['#ffc896', 'Gem, lit face', 'ffc896', 586, 452, -7],
+    ['#ff8a3d', 'Tungsten', 'ff8a3d', 640, 470, 4],
+    ['#d9602a', 'Gem, shadow', 'd9602a', 694, 448, -3],
+  ];
+  const chips = C.map(([c, n, h, x, y, r]) => {
+    const d = html('div', 'campione', box, `<i style="background:${c}"></i><b>${n}</b><small>#${h}</small>`);
+    d.style.cssText = `left:${x}px;top:${y}px`; d.dataset.hex = '#' + h;
+    gsap.set(d, { rotation: r });
+    return d;
+  });
+  const n1 = html('div', 'nastro', box); n1.style.cssText = 'left:612px;top:440px;width:120px;height:20px'; gsap.set(n1, { rotation: -4 });
+  const n2 = html('div', 'nastro', box); n2.style.cssText = 'left:716px;top:322px;width:52px;height:18px'; gsap.set(n2, { rotation: 14 });
+  return { chips, nastri: [n2, n1] };
+})();
+
+/* ---- schizzi sotto ---- */
+const sotto = AB.foglio('schizzi');
+const otturatore = [];
+(function () {
+  const { rc } = sotto; const { matita, biro } = penne;
+  const ox = 46, oy = 500, u = 3.3;
+  const P = (x, y) => [ox + x * u, oy + y * u];
+  sotto.tratto(rc.rectangle(...P(0, 0), 32 * u, 32 * u, { ...matita, strokeWidth: .45, roughness: .8 }), 1.0);
+  for (let k = 8; k < 32; k += 8) { sotto.tratto(rc.line(...P(k, 0), ...P(k, 32), { ...matita, strokeWidth: .25, roughness: .5 }), 1.05); sotto.tratto(rc.line(...P(0, k), ...P(32, k), { ...matita, strokeWidth: .25, roughness: .5 }), 1.05); }
+  sotto.tratto(rc.polygon([P(16, 2), P(30, 16), P(16, 30), P(2, 16)], { ...matita, strokeWidth: 1.1 }), 1.15);
+  sotto.tratto(rc.polygon([P(16, 9), P(23, 16), P(16, 23), P(9, 16)], { ...matita, fill: 'rgba(242,106,31,.55)', fillStyle: 'hachure', hachureGap: 3.2, fillWeight: .6, hachureAngle: -30 }), 1.35);
+  [[P(16, 2), P(16, 9)], [P(30, 16), P(23, 16)], [P(16, 30), P(16, 23)], [P(2, 16), P(9, 16)]].forEach(([a, b], i) => sotto.tratto(rc.line(...a, ...b, matita), 1.3 + i * .04));
+  sotto.tratto(rc.line(...P(2, 16), ...P(30, 16), { ...matita, strokeWidth: .3, strokeLineDash: [3, 3] }), 1.5);
+  sotto.tratto(rc.line(...P(16, 2), ...P(16, 30), { ...matita, strokeWidth: .3, strokeLineDash: [3, 3] }), 1.5);
+  sotto.freccia([P(-3, -3), P(1, 1.5), P(6, 6)], biro, 1.55);
+  sotto.freccia([P(40, 4), P(35, 5), P(27, 8)], biro, 1.6);
+  sotto.freccia([P(38, 22), P(33, 25), P(26, 26)], { ...biro, roughness: 1.6 }, 1.65);
+  sotto.nota(ox + 124, oy - 4, '&minus;8, &minus;8, &minus;35&deg;<br>each face from<br>its own corner', 'penna', -3, 1.7);
+  sotto.nota(ox + 124, oy + 50, 'the middle one<br><span style="color:#f26a1f">blooms</span>: back.out(1.8)', 'penna', 2, 1.9);
+  sotto.nota(ox + 150, oy + 90, '32 &times; 32 grid', 'penna', -1.5, 2.05, 17);
+
+  const cx = 556, cy = 948, H = 64, L = 200; const lar = [22, 18, 38, 22]; let acc = 0;
+  lar.forEach((w, i) => {
+    const xx = cx + acc * L / 100;
+    otturatore.push(sotto.tratto(rc.rectangle(xx, cy, w * L / 100 - 3, H, { ...matita, fill: i === 2 ? 'rgba(242,106,31,.5)' : 'rgba(7,42,41,.35)', fillStyle: 'hachure', hachureGap: 2.6, fillWeight: .5, hachureAngle: 60 + i * 20 }), 2.3 + i * .05));
+    acc += w;
+  });
+  gsap.set(otturatore, { transformOrigin: '50% 0%' });
+  sotto.nota(cx + 6, cy - 26, 'the shutter', 'pennarello', -2, 2.25, 19);
+  sotto.nota(cx - 2, cy + 76, 'the wide one goes first', 'penna', 1.5, 2.55);
+  sotto.freccia([[cx + 44, cy + 80], [cx + 96, cy + 74], [cx + 112, cy + 60]], { ...biro, strokeWidth: .9 }, 2.6);
+})();
+
+/* ---- appunti sopra: sulla foto, sulla pellicola, le idee scartate ---- */
+const sopra = AB.foglio('sopra', true);
+const scartate = [];
+(function () {
+  const { rc } = sopra; const { biro, marcatore } = penne;
+  sopra.tratto(rc.ellipse(550, 270, 300, 290, { ...marcatore, strokeWidth: 1.6, roughness: 2.2 }), 2.0);
+  sopra.freccia([[372, 150], [420, 186], [452, 205]], marcatore, 2.15);
+  sopra.nota(318, 98, 'flash: power2.inOut,<br>0.75 s across', 'pennarello', -4, 2.2, 18);
+  sopra.freccia([[730, 92], [705, 118], [690, 152]], marcatore, 2.3);
+  sopra.nota(640, 44, 'warm light,<br>it breathes', 'pennarello', 3, 2.35, 18);
+  sopra.nota(330, 742, 'faces on expo.out, 0.07 s apart. slide across to scrub', 'penna', -2.4, 1.8);
+  sopra.freccia([[322, 752], [300, 742], [282, 724]], { ...biro, strokeWidth: .9 }, 1.85);
+
+  const nx = 332, ny = 800;
+  sopra.nota(nx, ny - 8, 'tried, then dropped', 'pennarello', -1, 2.4, 20);
+  [
+    ['Moviola', 'the first name. now Animorio', 'nome'],
+    ['counter 0 &rarr; 100', 'no numbers while it loads', 'contatore'],
+    ['3 s at every visit', 'once per visit', 'ogni'],
+    ['flying through polygons', 'the first home, gone 27 Sept', 'poligoni'],
+  ].forEach(([a, b, id], i) => {
+    const y = ny + 30 + i * 52;
+    const w = sopra.nota(nx + 4, y, a, 'penna scartata', -1 + (i % 2) * 1.6, 2.45 + i * .12, 26);
+    const larg = AB.larghezza(w.textContent, '26px Penna');
+    sopra.tratto(rc.line(nx + 2, y + 15 + (i % 2), nx + 8 + larg, y + 13 - (i % 2) * 1.5, { ...marcatore, strokeWidth: 1.7, roughness: 1.4, seed: 10 + i }), 2.6 + i * .12);
+    sopra.nota(nx + 20, y + 24, '&rarr; ' + b, 'penna', -.6, 2.7 + i * .12, 17);
+    scartate.push({ id, w });
+  });
+})();
+
+/* ---- le curve sulla carta millimetrata ---- */
+const curve = (function () {
+  const s = $('#curve'); const rc = rough.svg(s);
+  const x0 = 22, y0 = 200, W = 128, H = 150;
+  const bezier = (x1, y1, x2, y2) => (p) => {
+    let lo = 0, hi = 1, t = p;
+    for (let k = 0; k < 24; k++) { const m = 1 - t; const x = 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3; if (x < p) lo = t; else hi = t; t = (lo + hi) / 2; }
+    const m = 1 - t; return 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3;
+  };
+  const C = [
+    { e: bezier(0.23, 1, 0.32, 1), c: '#3a35d6', w: 1.8, nota: 'out: our signature.<br>fast, then patient', y: 40 },
+    { e: bezier(0.2, 1.15, 0.3, 1), c: '#f26a1f', w: 1.3, nota: 'roll: a hair of<br>bounce, no more', y: 92 },
+    { e: bezier(0.77, 0, 0.175, 1), c: '#3d3a35', w: .9, nota: 'scene: things<br>crossing the screen', y: 144, dash: [5, 4] },
+  ];
+  const linee = [];
+  linee.push([rc.line(x0, y0, x0 + W, y0, { stroke: '#3d3a35', strokeWidth: .7, roughness: .6, seed: 1 }), 1.2]);
+  linee.push([rc.line(x0, y0, x0, y0 - H - 14, { stroke: '#3d3a35', strokeWidth: .7, roughness: .6, seed: 1 }), 1.2]);
+  linee.push([rc.line(x0, y0 - H, x0 + W, y0 - H, { stroke: '#3d3a35', strokeWidth: .4, roughness: .5, strokeLineDash: [4, 4], seed: 1 }), 1.25]);
+  C.forEach((c, i) => {
+    const pts = []; for (let k = 0; k <= 40; k++) { const p = k / 40; pts.push([x0 + p * W, y0 - c.e(p) * H]); }
+    linee.push([rc.curve(pts, { stroke: c.c, strokeWidth: c.w, roughness: .7, seed: 3 + i, strokeLineDash: c.dash }), 1.35 + i * .15]);
+  });
+  linee.forEach(([n]) => s.appendChild(n));
+  const note = [];
+  const nota = (x, y, h, cls, rot, size, colore) => { const f = el('foreignObject', { x, y, width: 220, height: 60, transform: `rotate(${rot} ${x} ${y})` }, s); const d = html('div', cls, f, h); d.style.display = 'inline-block'; d.style.fontSize = size + 'px'; if (colore) d.style.color = colore; note.push(d); return d; };
+  C.forEach((c, i) => {
+    nota(158, c.y, c.nota, 'penna', -2 + i * 1.5, 16, c.c);
+    c.punto = el('circle', { r: 4.2, fill: c.c, cx: x0, cy: y0, opacity: 0 }, s);
+    c.quadro = el('rect', { x: 166, y: c.y + 36, width: 9, height: 9, fill: c.c, opacity: 0, rx: 1 }, s);
+  });
+  nota(10, 4, 'the curves', 'pennarello', -2, 20);
+  nota(26, 206, 'time &rarr;', 'penna', 0, 16);
+  const prova = gsap.timeline({ paused: true, repeat: -1, repeatDelay: .5 });
+  const stato = { p: 0 };
+  prova.set(C.flatMap((c) => [c.punto, c.quadro]), { opacity: 1 }, 0)
+    .fromTo(stato, { p: 0 }, { p: 1, duration: 1.3, ease: 'none', onUpdate: () => C.forEach((c) => {
+      const v = c.e(stato.p);
+      c.punto.setAttribute('cx', x0 + stato.p * W); c.punto.setAttribute('cy', y0 - v * H);
+      c.quadro.setAttribute('x', 166 + v * 70);
+    }) }, 0);
+  return { C, prova, linee, note };
+})();
+
+/* ---- le bozze non pubblicate ---- */
+(function () {
+  const box = $('#bozze');
+  const FACCE = AB.FACCE;
+  const crea = (nota) => {
+    const d = html('div', 'polaroid bozza', box, `<div class="polaroid__schermo" style="position:relative;width:162px;height:118px;background:#041b1a;overflow:hidden"></div><div class="polaroid__piede"><b>UNPUBLISHED DRAFT</b><span class="penna">${nota}</span></div>`);
+    d.style.width = '176px';
+    const t = html('div', 'nastro', d); t.style.cssText = 'left:58px;top:-9px;width:60px;height:17px;transform:rotate(-3deg)';
+    return d;
+  };
+  const DISEGNI = {
+    nome(sc) {
+      sc.innerHTML = `<svg viewBox="0 0 162 118" width="162" height="118">
+        <text x="81" y="58" text-anchor="middle" font-family="Mona Sans" font-weight="700" font-size="27" style="font-stretch:120%" fill="#f6f7f3" letter-spacing="-1">${'Moviola'.split('').map((l) => `<tspan class="l">${l}</tspan>`).join('')}</text>
+        <path class="barra" d="M22 50 C60 46 100 54 142 47" stroke="#f26a1f" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <text class="nuovo" x="81" y="90" text-anchor="middle" font-family="Pennarello" font-size="21" fill="#ffb27a">Animorio</text></svg>`;
+      const barra = sc.querySelector('.barra'); const L = barra.getTotalLength();
+      return gsap.timeline({ repeat: -1, repeatDelay: .8 })
+        .set(barra, { strokeDasharray: L, strokeDashoffset: L })
+        .from(sc.querySelectorAll('.l'), { y: 18, autoAlpha: 0, duration: .6, ease: 'expo.out', stagger: .05 })
+        .to(barra, { strokeDashoffset: 0, duration: .45, ease: 'power2.in' }, '+=.5')
+        .to(sc.querySelector('text'), { opacity: .4, duration: .3 }, '<.2')
+        .from(sc.querySelector('.nuovo'), { autoAlpha: 0, clipPath: 'inset(0 100% 0 0)', duration: .8, ease: 'power1.inOut' }, '+=.1')
+        .to({}, { duration: 1.2 });
+    },
+    contatore(sc) {
+      sc.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;color:#f6f7f3;font:700 44px 'Mona Sans';font-stretch:125%;letter-spacing:-.04em;font-variant-numeric:tabular-nums"><span class="num">0</span></div>
+        <div class="barra" style="position:absolute;left:14px;right:14px;bottom:16px;height:2px;background:#ff8a3d;transform-origin:0 50%"></div>
+        <div class="no pennarello" style="position:absolute;right:12px;top:8px;font-size:26px;transform:rotate(-8deg)">no</div>`;
+      const n = { v: 0 }; const num = sc.querySelector('.num');
+      return gsap.timeline({ repeat: -1, repeatDelay: .6 })
+        .fromTo(n, { v: 0 }, { v: 100, duration: 2.2, ease: 'power1.inOut', onUpdate: () => { num.textContent = Math.round(n.v); } }, 0)
+        .fromTo(sc.querySelector('.barra'), { scaleX: 0 }, { scaleX: 1, duration: 2.2, ease: 'power1.inOut' }, 0)
+        .fromTo(sc.querySelector('.no'), { autoAlpha: 0, scale: 1.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'back.out(2.4)' }, 2.3)
+        .to({}, { duration: .8 });
+    },
+    ogni(sc) {
+      sc.innerHTML = `<svg viewBox="0 0 162 118" width="162" height="118" style="position:absolute;inset:0"><g transform="translate(81 59) scale(1.6) translate(-16 -16)">${FACCE.map(([d, c]) => `<path d="${d}" fill="${c}"/>`).join('')}<path d="M16 2 30 16 16 30 2 16Z" fill="none" stroke="#07201f" stroke-width="1.7"/></g></svg>
+        <div class="col" style="position:absolute;inset:0;display:flex">${[22, 18, 38, 22].map((w) => `<i style="display:block;width:${w}%;height:100%;background:#072a29;transform-origin:50% 0;box-shadow:inset -1px 0 rgba(255,255,255,.05)"></i>`).join('')}</div>
+        <div class="pennarello" style="position:absolute;left:10px;bottom:6px;font-size:17px;color:#ffb27a">again. and again.</div>`;
+      const col = [...sc.querySelectorAll('.col i')]; const ord = ORDINE.map((i) => col[i]);
+      const t = gsap.timeline({ repeat: -1 });
+      for (let k = 0; k < 3; k++) t.fromTo(ord, { scaleY: 1 }, { scaleY: 0, duration: .55, ease: 'expo.inOut', stagger: .06 }).to(ord, { scaleY: 1, duration: .45, ease: 'expo.inOut', stagger: .06 }, '+=.35');
+      return t;
+    },
+    poligoni(sc) {
+      const c = document.createElement('canvas'); const dpr = 2; c.width = 162 * dpr; c.height = 118 * dpr; c.style.width = '162px'; c.style.height = '118px'; sc.appendChild(c);
+      const x = c.getContext('2d'); x.scale(dpr, dpr);
+      const P = Array.from({ length: 26 }, (_, i) => ({ x: (Math.sin(i * 12.9898) * 43758.5453 % 1) * 2.4 - 1.2, y: (Math.sin(i * 78.233) * 12345.678 % 1) * 1.6 - .8, z: (i / 26) * 4 + .3, n: 3 + (i % 3), r: i }));
+      const st = { t: 0 };
+      return gsap.to(st, { t: 1, duration: 3, repeat: -1, ease: 'none', onUpdate() {
+        x.fillStyle = '#041b1a'; x.fillRect(0, 0, 162, 118);
+        P.forEach((p) => {
+          const z = ((p.z - st.t * 4) % 4 + 4) % 4 + .3; const k = 70 / z;
+          const cx = 81 + p.x * k, cy = 59 + p.y * k, rr = 9 * k / 8;
+          x.beginPath();
+          for (let j = 0; j <= p.n; j++) { const a = j / p.n * Math.PI * 2 + p.r + st.t * 2; const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; j ? x.lineTo(px, py) : x.moveTo(px, py); }
+          x.strokeStyle = (p.r % 4 ? 'rgba(134,207,196,' : 'rgba(255,138,61,') + Math.min(1, 1.4 - z / 3.6) + ')';
+          x.lineWidth = 1; x.stroke();
+        });
+        x.fillStyle = '#ffb27a'; x.font = '17px Pennarello'; x.fillText('too much', 10, 110);
+      } });
+    },
+  };
+  const NOTE = { nome: 'the first name', contatore: 'rejected', ogni: 'too much waiting', poligoni: 'the first home' };
+  scartate.forEach((sc) => {
+    const d = crea(NOTE[sc.id]);
+    d.style.left = (sc.id === 'poligoni' || sc.id === 'ogni' ? 404 : 380) + 'px';
+    d.style.top = (628 + (sc.id === 'contatore' || sc.id === 'poligoni' ? 6 : 0)) + 'px';
+    AB.bozza(sc.w, d, DISEGNI[sc.id]);
+  });
+})();
+
+/* ---- interazioni ---- */
+pell.s.addEventListener('pointermove', (e) => {
+  if (AB.trascinando) return;
+  const r = pell.s.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 822;
+  const t = gsap.utils.clamp(0, 1, (x - pell.x0) / pell.largo) * DURATA_NASCITA;
+  foto.ferma(); foto.t.seek(t);
+  gsap.set(pell.testina, { x }); gsap.to(pell.testina, { opacity: 1, duration: .15 });
+  pell.fotogrammi.forEach((f, i) => gsap.to(f, { opacity: Math.abs(ISTANTI[i] - t) < .14 ? 1 : .55, duration: .2 }));
+});
+pell.s.addEventListener('pointerleave', () => {
+  gsap.to(pell.testina, { opacity: 0, duration: .3 }); gsap.to(pell.fotogrammi, { opacity: 1, duration: .3 });
+  gsap.delayedCall(.6, () => foto.gira(foto.t.time()));
+});
+$('#foto-box').addEventListener('click', () => foto.gira(0));
+
+const righe = $$('.titolo .riga > span');
+if (HOVER && !RIDOTTO) righe.forEach((r) => {
+  r.parentNode.addEventListener('pointerenter', () => gsap.to(r, { fontStretch: '125%', duration: .6, ease: 'back.out(2.2)' }));
+  r.parentNode.addEventListener('pointerleave', () => gsap.to(r, { fontStretch: '116%', duration: .5, ease: 'power3.out' }));
+});
+campioni.chips.forEach((c) => {
+  AB.alzati(c, { y: -10, s: 1.06 });
+  c.addEventListener('click', () => {
+    navigator.clipboard && navigator.clipboard.writeText(c.dataset.hex).catch(() => {});
+    const small = c.querySelector('small'); const prima = small.textContent;
+    small.textContent = 'copied'; setTimeout(() => { small.textContent = prima; }, 1100);
+  });
+});
+const mm = $('#millimetrata');
+if (!RIDOTTO) {
+  mm.addEventListener('pointerenter', () => { curve.prova.restart(); gsap.to(mm, { rotation: -.4, y: -4, duration: .5, ease: 'back.out(2)' }); });
+  mm.addEventListener('pointerleave', () => { curve.prova.pause(); gsap.set(curve.C.flatMap((c) => [c.punto, c.quadro]), { opacity: 0 }); gsap.to(mm, { rotation: -1.6, y: 0, duration: .5, ease: 'power3.out' }); });
+}
+const apriOtt = () => {
+  if (RIDOTTO) return;
+  const ord = ORDINE.map((i) => otturatore[i]);
+  gsap.timeline().to(ord, { scaleY: 0, duration: .6, ease: 'expo.inOut', stagger: .06 }).to(ord, { scaleY: 1, duration: .6, ease: 'expo.inOut', stagger: .06 }, '+=.25');
+  gsap.fromTo('#codice .n', { y: 0 }, { y: -3, duration: .18, yoyo: true, repeat: 1, stagger: .05, ease: 'power2.out' });
+};
+$('#codice').addEventListener('pointerenter', apriOtt);
+$('#codice').addEventListener('click', apriOtt);
+
+/* ---- l'entrata ---- */
+curve.linee.forEach(([n, t]) => { n.querySelectorAll('path').forEach((p) => { if (p.getAttribute('stroke-dasharray')) { tl.from(p, { opacity: 0, duration: .4 }, t); return; } const L = Math.ceil(p.getTotalLength()) + 1; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; tl.to(p, { strokeDashoffset: 0, duration: .55, ease: 'power1.inOut' }, t); }); });
+curve.note.forEach((d, i) => tl.fromTo(d, { clipPath: 'inset(-20% 102% -20% -4%)' }, { clipPath: 'inset(-20% -4% -20% -4%)', duration: .3 + d.textContent.length * .022, ease: 'power1.inOut' }, 1.15 + i * .12));
+const colonne = ORDINE.map((i) => $('#colonne').children[i]);
+tl.to(colonne, { scaleY: 0, duration: 1.0, ease: 'expo.inOut', stagger: .06 }, .1)
+  .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .2)
+  .from(righe, { yPercent: 105, duration: 1.0, stagger: .07 }, .35)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .08 }, .7)
+  .from('#dida', { autoAlpha: 0, duration: .6 }, 1.1)
+  .from('#pellicola', { x: 860, duration: 1.3, ease: 'expo.out' }, .6)
+  .from(pell.fotogrammi, { opacity: 0, duration: .4, stagger: .05, ease: 'power1.out' }, 1.0)
+  .from(mm, { y: 60, rotation: 7, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, .95)
+  .from('#codice', { y: 50, rotation: 10, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.25)
+  .from(campioni.chips, { y: -70, rotation: (i) => [24, -18, 20, -14][i], autoAlpha: 0, duration: .9, ease: 'back.out(1.5)', stagger: .09 }, 1.5)
+  .from(campioni.nastri, { scaleX: 0, transformOrigin: '0 50%', duration: .4, ease: 'power2.out', stagger: .1 }, 2.0)
+  .from('#trama', { autoAlpha: 0, duration: 1.4, ease: 'power1.out' }, .8)
+  .call(() => foto.respiro && foto.respiro.play(), null, 1.6)
+  .call(() => foto.gira(0), null, .55);
+
+$('#trama').textContent = `/* il rombo si compone: le facce arrivano dai loro lati, quella di mezzo sboccia, il bordo si disegna */
+.from([f1, f2, f3, f4], {
+  x: (i) => [-8, 8, 8, -8][i], y: (i) => [-8, -8, 8, 8][i], rotation: (i) => [-35, 35, -35, 35][i],
+  scale: 0.6, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.9, ease: 'expo.out', stagger: 0.07,
+}, 0.1)
+.from(f5, { scale: 0, rotation: 90, transformOrigin: '50% 50%', duration: 0.75, ease: 'back.out(1.8)' }, 0.38)
+.to([bordo, bordoDentro], { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut', stagger: 0.12 }, 0.28)
+.fromTo(lampo, { xPercent: -130, autoAlpha: 1 }, { xPercent: 130, duration: 0.75, ease: 'power2.inOut' }, 0.72)
+.set(lampo, { autoAlpha: 0 }, 1.47)
+/* il volo ad arco verso il suo posto, con un giro intero (le facce tornano con la luce da sinistra) */
+.to(gemma, {
+  keyframes: { x: [alCentro, alCentro * 0.48, 0], y: [0, -VOLO.alto, 0], easeEach: 'sine.inOut' },
+  duration: VOLO.dura, ease: 'power2.inOut',
+}, VOLO.da)
+.to(gemma, { rotation: -360, scale: 1, duration: VOLO.dura, ease: 'power3.inOut' }, VOLO.da);
+/* le lettere escono dalla scia del rombo, ognuna sul suo arco, e si mettono a fuoco */
+dentro.forEach((d, i) => {
+  tl.to(d, { keyframes: { x: [x0, x0 * 0.42, 0], y: [y0, alto, 0], easeEach: 'sine.inOut' }, duration: 0.9, ease: 'expo.out' }, t)
+    .to(d, { filter: 'blur(0px)', duration: 0.7, ease: 'power2.out' }, t);
+});
+tl.to(lettere, { x: 0, duration: 0.95, ease: 'power3.inOut' }, 1.75)
+  .to(riflesso, { backgroundPosition: '-15% 0', duration: 0.8, ease: 'power2.inOut' }, 2.66)
+const ORDINE = [2, 0, 3, 1]; /* le colonne si muovono a scalinata: la larga per prima */
+const APRI = 3.4;`;
+
+return {
+  fermo() { foto.ferma(); foto.t.seek(1.1); $('#istante').textContent = '1.10 s'; },
+  ridotto() { foto.t.progress(1); },
+};
+});
+</script>
+</body>
+</html>

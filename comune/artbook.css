@@ -1,0 +1,116 @@
+/* Animorio, the artbook: quello che hanno in comune tutte le pagine.
+   Ogni pagina è un foglio di 794 x 1104 (210 x 292 mm, le proporzioni della copertina) che sta sempre tutto nello
+   schermo e si ingrandisce per i dettagli (artbook.js). */
+@font-face { font-family: 'Mona Sans'; src: url(font/mona-sans.woff2) format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; }
+@font-face { font-family: 'JetBrains Mono'; src: url(font/jetbrains-mono.woff2) format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Penna'; src: url(font/reenie-beanie.woff2) format('woff2'); }
+@font-face { font-family: 'Pennarello'; src: url(font/covered-by-your-grace.woff2) format('woff2'); }
+
+:root {
+  --carta: #ece4d6;
+  --carta-chiara: #f3eee3;
+  --inchiostro: #141210;
+  --biro: #3a35d6;        /* il blu oltremare della copertina, come penna a sfera */
+  --arancio: #f26a1f;     /* il pennarello: l'arancio della copertina */
+  --matita: #3d3a35;
+  --p-900: #041b1a; --p-800: #072a29; --p-700: #0b3b39; --p-600: #0f4f4c; --p-500: #146662;
+  --p-400: #1c817b; --p-300: #3aa39b; --p-200: #86cfc4; --p-100: #cfebe5; --p-050: #eef3ef;
+  --tungsteno: #ff8a3d; --tungsteno-ombra: #d9602a; --tungsteno-chiaro: #ffb27a; --tungsteno-testo: #a8440c;
+  --bianco: #f6f7f3; --inchiostro-sito: #07201f;
+  --elastico: cubic-bezier(0.34, 1.9, 0.45, 1);
+  --uscita: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@page { size: 210mm 292mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #1d1b18; height: 100%; }
+body { overflow: hidden; font-family: 'Mona Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+.fermo, .fermo body { background: none; }
+svg { display: block; overflow: visible; }
+button { font: inherit; color: inherit; }
+
+/* ---- il tavolo e il foglio ---- */
+.scena { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+.scena.zoom { cursor: grab; } .scena.trascina, .scena.trascina * { cursor: grabbing !important; }
+.fermo .scena { position: static; }
+.pagina {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  width: 794px; height: 1104px; overflow: hidden;
+  background: var(--carta); color: var(--inchiostro); font-weight: 430;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.2);
+}
+.fermo .pagina { box-shadow: none; }
+.pagina--buia { background: var(--p-900); color: var(--bianco); }
+.a { position: absolute; }
+.carta-luce { position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(120% 80% at 18% 30%, rgba(255,250,238,.55), transparent 60%),
+  radial-gradient(90% 70% at 85% 95%, rgba(150,120,80,.14), transparent 70%),
+  radial-gradient(140% 120% at 50% 50%, transparent 62%, rgba(90,70,40,.22)); }
+.grana { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5; z-index: 50; }
+.pagina--buia .grana { mix-blend-mode: screen; opacity: .16; }
+
+/* ---- la scrittura ---- */
+.testa { left: 40px; top: 38px; font-size: 9.5px; font-weight: 650; font-stretch: 125%; letter-spacing: .14em; }
+.testa span { display: block; font-weight: 430; letter-spacing: .02em; font-stretch: 100%; font-size: 10px; margin-top: 3px; opacity: .72; }
+.etichetta { font-size: 10.5px; font-weight: 620; font-stretch: 112%; letter-spacing: .01em; }
+.titolo { font-weight: 720; letter-spacing: -.045em; white-space: nowrap; line-height: .84; }
+.titolo .riga { display: block; overflow: hidden; padding: 0 0 .06em; margin-bottom: -.06em; }
+.titolo .riga > span { display: inline-block; font-stretch: 116%; }
+.testo { font-size: 10.6px; line-height: 1.5; color: #2a2723; }
+.pagina--buia .testo { color: rgba(246,247,243,.78); }
+.testo p + p { margin-top: 7px; }
+.testo em { font-style: normal; font-weight: 620; }
+.piede { bottom: 26px; font-size: 8.6px; font-weight: 600; font-stretch: 118%; letter-spacing: .12em; }
+.dida { font-size: 8.6px; font-weight: 520; letter-spacing: .01em; font-stretch: 112%; }
+.dida b { font-weight: 620; font-variant-numeric: tabular-nums; }
+.penna { font-family: 'Penna', cursive; color: var(--biro); font-size: 21px; line-height: .92; white-space: nowrap; }
+.pennarello { font-family: 'Pennarello', cursive; color: var(--arancio); font-size: 19px; line-height: 1; white-space: nowrap; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ---- le cose attaccate sul foglio ---- */
+.nastro { position: absolute; background: rgba(236,226,196,.72); box-shadow: 0 0 0 .5px rgba(120,100,60,.18), 0 1px 2px rgba(60,40,10,.12);
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 3px, #000 calc(100% - 3px), transparent 100%);
+          mask: linear-gradient(90deg, transparent 0, #000 3px, #000 calc(100% - 3px), transparent 100%); }
+.foglietto { position: absolute; background: var(--carta-chiara); box-shadow: 0 1px 1px rgba(60,40,10,.12), 0 6px 14px -6px rgba(60,40,10,.3); }
+.millimetrata { background-color: var(--carta-chiara);
+  background-image:
+    linear-gradient(rgba(58,53,214,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(58,53,214,.16) 1px, transparent 1px),
+    linear-gradient(rgba(58,53,214,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(58,53,214,.07) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px; background-position: -1px -1px; }
+.campione { position: absolute; width: 66px; height: 92px; background: #f7f3ea; padding: 5px 5px 0; cursor: copy;
+  box-shadow: 0 1px 1px rgba(40,25,5,.18), 0 7px 12px -5px rgba(40,25,5,.4); }
+.campione i { display: block; height: 58px; }
+.campione b { display: block; margin-top: 5px; font-size: 7.4px; font-weight: 640; font-stretch: 110%; color: var(--inchiostro); }
+.campione small { display: block; font-size: 7px; color: #6b665e; margin-top: 1px; font-family: 'JetBrains Mono', monospace; }
+.codice { position: absolute; padding: 12px 13px 14px; background: var(--p-800); color: #d9e6e1;
+  font: 400 9px/1.55 'JetBrains Mono', monospace; box-shadow: 0 8px 16px -6px rgba(10,20,20,.5); white-space: pre; }
+.codice .k { color: var(--p-200); } .codice .n { color: var(--tungsteno); display: inline-block; } .codice .c { color: #6f8f8a; }
+.trama { position: absolute; font: 400 9.4px/1.42 'JetBrains Mono', monospace; opacity: .1; white-space: pre; pointer-events: none; }
+.pagina--buia .trama { opacity: .07; color: var(--p-200); }
+.polaroid { position: absolute; padding: 7px 7px 0; background: #f7f3ea; color: var(--inchiostro);
+  box-shadow: 0 2px 2px rgba(40,25,5,.16), 0 18px 30px -10px rgba(40,25,5,.55); }
+.polaroid__piede { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 1px 7px; }
+.polaroid__piede b { font-size: 7.6px; font-weight: 640; font-stretch: 112%; letter-spacing: .08em; }
+.polaroid__piede .penna { font-size: 17px; }
+.bozza { visibility: hidden; pointer-events: none; z-index: 20; }
+.scartata { cursor: help; }
+.tocca { cursor: pointer; }
+
+/* ---- intorno al foglio: navigazione, zoom, otturatore ---- */
+.barra { position: fixed; bottom: 14px; display: flex; gap: 6px; align-items: center; z-index: 30; }
+.barra--nav { left: 14px; } .barra--zoom { right: 14px; }
+.barra button, .barra a { height: 40px; min-width: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(236,228,214,.94); color: #141210;
+  font: 620 12px 'Mona Sans', sans-serif; font-stretch: 112%; cursor: pointer; display: grid; place-items: center; text-decoration: none;
+  box-shadow: 0 6px 18px -6px rgba(0,0,0,.6); transition: transform .32s var(--elastico), background .2s, opacity .2s; }
+.barra svg { width: 14px; height: 14px; }
+.barra [aria-disabled='true'] { opacity: .32; pointer-events: none; }
+@media (hover: hover) { .barra button:hover, .barra a:hover { transform: scale(1.08); background: #fff; } }
+.barra button:active, .barra a:active { transform: scale(.94); }
+.barra button:focus-visible, .barra a:focus-visible { outline: 2px solid var(--tungsteno); outline-offset: 2px; }
+.barra__nome { color: rgba(236,228,214,.86); font: 560 12px 'Mona Sans', sans-serif; font-stretch: 110%; padding: 0 8px; white-space: nowrap; }
+.barra__nome b { font-weight: 680; }
+@media (max-width: 620px) { .barra__nome { display: none; } .barra button[data-zoom='intera'] { display: none; } }
+.aiuto { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); color: rgba(236,228,214,.8); font: 520 12px 'Mona Sans', sans-serif; font-stretch: 110%; pointer-events: none; z-index: 30; white-space: nowrap; }
+.velario { position: fixed; inset: 0; display: flex; z-index: 40; pointer-events: none; }
+.velario i { display: block; height: 100%; background: var(--p-800); transform-origin: 50% 0; }
+.velario i:nth-child(1) { width: 22%; } .velario i:nth-child(2) { width: 18%; } .velario i:nth-child(3) { width: 38%; } .velario i:nth-child(4) { width: 22%; }
+.fermo .barra, .fermo .aiuto, .fermo .velario { display: none; }

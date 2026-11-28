@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pill · The mark · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 34px; top: 100px; font-size: 118px; }
+.titolo .giu { padding-left: 70px; }
+.testo { left: 470px; top: 108px; width: 284px; }
+.banda { left: 0; top: 330px; width: 794px; height: 270px; background: var(--p-800); overflow: hidden; }
+.banda__luce { position: absolute; inset: 0; background: radial-gradient(60% 80% at 50% 50%, rgba(28,129,123,.35), transparent 70%); pointer-events: none; }
+.banda__pulsanti { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; }
+
+/* ---- la pillola elastica: lo stesso CSS del sito (src/styles/base.css), coi valori scritti ---- */
+.pillola { --pb: #f6f7f3; --pt: #07201f; --pi: #d9602a; --gonfia: 7px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 999px;
+  background: none; color: var(--pt); font-family: 'Mona Sans', sans-serif; font-weight: 640; font-stretch: 100%; font-size: 16px; letter-spacing: -.01em;
+  white-space: nowrap; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: color .32s ease; }
+.pillola::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--pb); box-shadow: var(--pbordo, none);
+  transition: inset .6s var(--elastico), transform .16s var(--uscita), background-color .32s ease; }
+.pillola .dentro { display: grid; text-align: center; transition: font-stretch .6s var(--elastico); }
+.pillola .dentro::before { content: attr(data-testo); height: 0; overflow: hidden; visibility: hidden; font-stretch: 125%; }
+.pillola .tasto { display: grid; place-items: center; color: var(--pi); transition: transform .6s var(--elastico); }
+.pillola .tasto svg { width: 18px; height: 18px; }
+.pillola.su::before { inset: -2px calc(var(--gonfia) * -1); }
+.pillola.su .dentro { font-stretch: 125%; }
+.pillola.su .tasto { transform: translateX(3px) rotate(-14deg); }
+@media (hover: hover) and (pointer: fine) {
+  .pillola:hover::before { inset: -2px calc(var(--gonfia) * -1); }
+  .pillola:hover .dentro { font-stretch: 125%; }
+  .pillola:hover .tasto { transform: translateX(3px) rotate(-14deg); }
+}
+.pillola:active::before { transform: scale(1.03, .88); }
+.pillola:focus-visible { outline: 2px solid var(--tungsteno); outline-offset: 4px; }
+.pillola--vuota { --pb: transparent; --pt: #f6f7f3; --pi: currentColor; --pbordo: inset 0 0 0 1.5px rgba(246,247,243,.55); }
+.pillola--piccola { min-height: 40px; padding: 0 18px; font-size: 13px; gap: 8px; --gonfia: 5px; }
+.pillola--piccola .tasto svg { width: 14px; height: 14px; }
+.pillola--tungsteno { --pb: #ff8a3d; --pt: #07201f; --pi: #07201f; }
+
+.sequenza { left: 20px; top: 626px; width: 754px; height: 140px; }
+.fotogramma { position: absolute; top: 18px; width: 118px; height: 92px; background: #072a29; display: grid; place-items: center; overflow: hidden; }
+.fotogramma .mini { position: relative; display: grid; place-items: center; height: 54px; padding: 0 26px; font: 640 16px 'Mona Sans', sans-serif; letter-spacing: -.01em; color: #07201f; white-space: nowrap; isolation: isolate; }
+.fotogramma .mini::before { content: ''; position: absolute; inset: var(--i, 0); z-index: -1; border-radius: 999px; background: #f6f7f3; }
+.fotogramma small { position: absolute; left: 6px; bottom: 4px; font-size: 7.4px; font-weight: 620; color: rgba(246,247,243,.7); font-variant-numeric: tabular-nums; }
+.curva { left: 36px; top: 806px; width: 262px; height: 230px; transform: rotate(-1.4deg); }
+.curva > svg { position: absolute; inset: 0; }
+.bozza-q { left: 330px; top: 818px; width: 230px; transform: rotate(2.2deg); }
+.bozza-q .polaroid__schermo { position: relative; width: 216px; height: 130px; background: #0b3b39; display: grid; place-items: center; }
+.quadro { position: relative; display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 6px 0 22px; border: 0; border-radius: 999px; background: #f6f7f3; color: #07201f;
+  font: 640 13px 'Mona Sans', sans-serif; letter-spacing: -.01em; cursor: pointer; }
+.quadro i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #ff8a3d; transition: transform .5s var(--elastico), border-radius .5s var(--elastico); }
+.quadro i svg { width: 14px; height: 14px; transition: transform .5s var(--elastico); }
+@media (hover: hover) { .quadro:hover i { transform: rotate(90deg); border-radius: 17px; } .quadro:hover i svg { transform: rotate(-90deg) translateX(2px); } }
+.codice-p { left: 586px; top: 808px; width: 186px; transform: rotate(-1.8deg); font-size: 7.6px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <pre class="trama" id="trama" style="left:-30px;top:252px;transform:rotate(-2deg);transform-origin:0 0"></pre>
+
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The mark</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The</span></span><span class="riga giu"><span>pill</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>The button of the site. Point at it: the label widens on the width axis, from 100 to 125, the background swells on an elastic curve and the icon turns by 14 degrees. The wide label has its place kept from the start, so nothing around it moves.</p>
+    <p>Pressed, it squashes. Chosen out of three proposals on 28 September.</p>
+  </div>
+
+  <div class="a banda" id="banda" data-tieni>
+    <div class="banda__luce"></div>
+    <div class="banda__pulsanti" id="pulsanti"></div>
+  </div>
+
+  <div class="a sequenza" id="sequenza"></div>
+  <div class="foglietto millimetrata curva" id="curva"><svg id="curva-svg" width="262" height="230"></svg></div>
+
+  <div class="polaroid bozza-q" id="bozza">
+    <div class="polaroid__schermo"><button class="quadro" type="button">Open the library<i><svg viewBox="0 0 14 14"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="#07201f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></div>
+    <div class="polaroid__piede"><b>UNPUBLISHED DRAFT</b><span class="penna">the square key</span></div>
+  </div>
+
+  <div class="codice codice-p" id="codice"><span class="c">/* base.css */</span>
+.pillola::before {
+  transition: inset <span class="n">0.6s</span>
+    var(--e-elastico); }
+<span class="c">/* cubic-bezier(.34, 1.9, .45, 1) */</span>
+.pillola:hover::before {
+  inset: <span class="n">-2px</span> calc(var(--gonfia) * <span class="n">-1</span>); }
+.pillola:hover .tasto {
+  transform: translateX(<span class="n">3px</span>)
+    rotate(<span class="n">-14deg</span>); }
+.pillola:active::before {
+  transform: scale(<span class="n">1.03</span>, <span class="n">0.88</span>); }</div>
+
+  <div class="a piede" style="left:40px" data-entra>THE MARK</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, $$, el, html, FERMO, RIDOTTO, HOVER, penne } = AB;
+const freccia = '<svg viewBox="0 0 18 18"><path d="M3 9h12M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const copia = '<svg viewBox="0 0 18 18"><rect x="6" y="6" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 11.5v-7a1.5 1.5 0 0 1 1.5-1.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const PILLOLE = [
+  ['', 'Open the library', freccia], ['pillola--vuota', 'Read the journal', freccia], ['pillola--tungsteno pillola--piccola', 'Copy code', copia],
+];
+const pulsanti = PILLOLE.map(([cls, testo, icona]) => {
+  const b = html('button', 'pillola ' + cls, $('#pulsanti'), `<span class="dentro" data-testo="${testo}">${testo}</span><span class="tasto">${icona}</span>`);
+  b.type = 'button';
+  /* sul telefono non c'è hover: il tocco lo mostra per un momento */
+  if (!HOVER) b.addEventListener('click', () => { b.classList.add('su'); setTimeout(() => b.classList.remove('su'), 900); });
+  return b;
+});
+
+/* ---- la curva elastica, e il gonfiarsi fotogramma per fotogramma ---- */
+const bezier = (x1, y1, x2, y2) => (p) => {
+  let lo = 0, hi = 1, t = p;
+  for (let k = 0; k < 26; k++) { const m = 1 - t; const x = 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3; if (x < p) lo = t; else hi = t; t = (lo + hi) / 2; }
+  const m = 1 - t; return 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3;
+};
+const elastico = bezier(0.34, 1.9, 0.45, 1);
+let picco = 0, tPicco = 0; for (let k = 0; k <= 200; k++) { const v = elastico(k / 200); if (v > picco) { picco = v; tPicco = k / 200; } }
+
+const ISTANTI = [0, .06, .12, .2, .3, .6];
+const seq = $('#sequenza');
+const fotogrammi = ISTANTI.map((t, i) => {
+  const e = elastico(t / .6);
+  const f = html('div', 'fotogramma', seq, `<div class="mini" style="--i:${(-2 * e).toFixed(2)}px ${(-7 * e).toFixed(2)}px;font-stretch:${(100 + 25 * e).toFixed(1)}%">Open</div><small>${t.toFixed(2)} s &middot; ${(7 * e).toFixed(1)} px</small>`);
+  f.style.left = (i * 126) + 'px';
+  return f;
+});
+
+const cs = $('#curva-svg'); const rc = rough.svg(cs);
+const C = { x0: 26, y0: 192, W: 150, H: 110 };
+const lineeCurva = [];
+lineeCurva.push(rc.line(C.x0, C.y0, C.x0 + C.W, C.y0, { ...penne.matita, strokeWidth: .7, roughness: .6, seed: 1 }));
+lineeCurva.push(rc.line(C.x0, C.y0, C.x0, C.y0 - C.H * 1.5, { ...penne.matita, strokeWidth: .7, roughness: .6, seed: 1 }));
+lineeCurva.push(rc.line(C.x0, C.y0 - C.H, C.x0 + C.W, C.y0 - C.H, { ...penne.matita, strokeWidth: .4, roughness: .5, strokeLineDash: [4, 4], seed: 1 }));
+const pts = []; for (let k = 0; k <= 50; k++) { const p = k / 50; pts.push([C.x0 + p * C.W, C.y0 - elastico(p) * C.H]); }
+lineeCurva.push(rc.curve(pts, { stroke: '#f26a1f', strokeWidth: 1.8, roughness: .6, seed: 3 }));
+lineeCurva.push(rc.circle(C.x0 + tPicco * C.W, C.y0 - picco * C.H, 9, { stroke: '#3a35d6', strokeWidth: 1, roughness: 1, seed: 4 }));
+lineeCurva.forEach((n) => cs.appendChild(n));
+const punto = el('circle', { r: 4, fill: '#f26a1f', cx: C.x0, cy: C.y0, opacity: 0 }, cs);
+const noteCurva = [];
+const notaC = (x, y, h, cls, rot, size, col) => { const f = el('foreignObject', { x, y, width: 240, height: 60, transform: `rotate(${rot} ${x} ${y})` }, cs); const d = html('div', cls, f, h); d.style.display = 'inline-block'; d.style.fontSize = size + 'px'; if (col) d.style.color = col; noteCurva.push(d); return d; };
+notaC(10, 4, 'the elastic curve', 'pennarello', -2, 19);
+notaC(C.x0 + tPicco * C.W + 10, C.y0 - picco * C.H - 30, `overshoot +${Math.round((picco - 1) * 100)}%<br>at ${(tPicco * .6).toFixed(2)} s`, 'penna', -2, 16);
+notaC(C.x0 + 6, C.y0 + 6, '.34, 1.9, .45, 1 &nbsp; 0.6 s &rarr;', 'penna', 0, 15);
+
+/* ---- appunti ---- */
+const sopra = AB.foglio('sopra', true);
+const { matita, biro, marcatore } = penne;
+sopra.nota(40, 300, 'try them: they are the real CSS', 'pennarello', -2, 1.6, 20);
+sopra.freccia([[180, 322], [210, 350], [236, 384]], marcatore, 1.7);
+sopra.nota(40, 772, 'the swell, frame by frame', 'pennarello', -1.5, 2.0, 18);
+sopra.nota(560, 772, 'the label grows from 100 to 125', 'penna', 1.5, 2.1, 16);
+sopra.nota(330, 1044, 'one of the three. the square went away', 'penna', -1, 2.4, 16);
+sopra.nota(470, 284, 'pressed: scale(1.03, .88)', 'penna', -2, 1.9, 16);
+
+$('#trama').textContent = `.pillola {
+  --pb: var(--testo);  --pt: var(--sfondo);  --pi: var(--pillola-icona);  --gonfia: 7px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 54px; padding: 0 26px; border-radius: var(--r-pillola); font-weight: 640; font-stretch: 100%;
+}
+/* la scritta alla sua larghezza massima, invisibile e alta zero: tiene il posto */
+.pillola .rotola__dentro::before { content: attr(data-testo); display: block; height: 0; overflow: hidden; visibility: hidden; font-stretch: 125%; }`;
+
+/* ---- hover sulla curva: il punto corre e una pillola respira con lui ---- */
+const prova = gsap.timeline({ paused: true, repeat: -1, repeatDelay: .5 });
+const st = { p: 0 };
+prova.set(punto, { opacity: 1 }, 0).fromTo(st, { p: 0 }, { p: 1, duration: .6, ease: 'none', onUpdate: () => {
+  punto.setAttribute('cx', C.x0 + st.p * C.W); punto.setAttribute('cy', C.y0 - elastico(st.p) * C.H);
+} }, 0).to({}, { duration: .4 });
+const curva = $('#curva');
+if (!RIDOTTO) {
+  curva.addEventListener('pointerenter', () => { prova.restart(); pulsanti[0].classList.add('su'); gsap.to(curva, { y: -4, rotation: -.4, duration: .5, ease: 'back.out(2)' }); });
+  curva.addEventListener('pointerleave', () => { prova.pause(); gsap.set(punto, { opacity: 0 }); pulsanti[0].classList.remove('su'); gsap.to(curva, { y: 0, rotation: -1.4, duration: .5, ease: 'power3.out' }); });
+}
+/* hover sui fotogrammi: la pillola grande si ferma a quell'istante */
+fotogrammi.forEach((f) => { if (HOVER) { f.addEventListener('pointerenter', () => gsap.to(f, { y: -6, duration: .4, ease: 'back.out(2)' })); f.addEventListener('pointerleave', () => gsap.to(f, { y: 0, duration: .4 })); } });
+AB.alzati($('#bozza'), { y: -8, s: 1.04 });
+AB.alzati($('#codice'), { y: -6, s: 1.03 });
+
+/* ---- l'entrata ---- */
+lineeCurva.forEach((n, i) => n.querySelectorAll('path').forEach((p) => {
+  if (p.getAttribute('stroke-dasharray')) { tl.from(p, { opacity: 0, duration: .4 }, 1.6); return; }
+  const L = Math.ceil(p.getTotalLength()) + 1; p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  tl.to(p, { strokeDashoffset: 0, duration: .6, ease: 'power1.inOut' }, 1.5 + i * .12);
+}));
+noteCurva.forEach((d, i) => tl.fromTo(d, { clipPath: 'inset(-20% 102% -20% -4%)' }, { clipPath: 'inset(-20% -4% -20% -4%)', duration: .4 + d.textContent.length * .02, ease: 'power1.inOut' }, 1.7 + i * .15));
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .08 }, .5)
+  .from('#banda', { clipPath: 'inset(50% 0 50% 0)', duration: 1.0, ease: 'expo.inOut' }, .6)
+  .from(pulsanti, { y: 30, scale: .8, autoAlpha: 0, duration: .9, ease: 'back.out(2)', stagger: .09 }, 1.1)
+  .from(fotogrammi, { y: 30, autoAlpha: 0, duration: .7, stagger: .06 }, 1.3)
+  .from('#curva', { y: 60, rotation: 8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.3)
+  .from('#bozza', { y: 60, rotation: -10, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.5)
+  .from('#codice', { y: 60, rotation: 10, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.65)
+  .from('#trama', { autoAlpha: 0, duration: 1.4 }, 1.0)
+  /* la pillola grande mostra da sola il suo hover, una volta */
+  .add(() => { if (!RIDOTTO) { pulsanti[0].classList.add('su'); gsap.delayedCall(1.1, () => pulsanti[0].classList.remove('su')); } }, 2.4);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The letters · The mark · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.palco { left: 0; top: 0; width: 794px; height: 470px; overflow: hidden; background: var(--p-900); cursor: pointer; }
+.palco__luce { position: absolute; inset: 0; background: radial-gradient(50% 60% at 50% 52%, rgba(122,74,30,.85), rgba(61,43,22,.5) 35%, rgba(13,47,44,.2) 62%, transparent 80%); }
+.palco__vigna { position: absolute; inset: 0; background: radial-gradient(80% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
+.nome { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: .47em;
+  font-size: 78px; font-weight: 720; font-stretch: 116%; letter-spacing: -.045em; line-height: 1; color: var(--bianco); }
+.nome__gemma { position: relative; flex: none; width: 1.42em; height: 1.42em; }
+.nome__gemma svg { width: 100%; height: 100%; }
+.lettere { position: relative; display: flex; white-space: nowrap; }
+.lettera { display: inline-block; }
+.lettera > span { display: inline-block; will-change: transform, filter; }
+.riflesso { position: absolute; left: 0; top: 0; white-space: nowrap; color: transparent; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,226,190,.95) 50%, rgba(255,255,255,0) 60%);
+  background-size: 260% 100%; background-position: 115% 0; -webkit-background-clip: text; background-clip: text; }
+.palco .testa, .palco .etichetta { color: var(--bianco); }
+.dida-palco { left: 40px; top: 440px; color: rgba(246,247,243,.6); }
+.dida-palco b { color: var(--tungsteno-chiaro); }
+.righello { left: 28px; top: 478px; width: 738px; height: 104px; }
+.gioca { left: 40px; top: 503px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--inchiostro); color: var(--carta); display: grid; place-items: center; cursor: pointer; z-index: 16;
+  transition: transform .4s var(--elastico); }
+.gioca svg { width: 12px; height: 12px; }
+@media (hover: hover) { .gioca:hover { transform: scale(1.12); } }
+.gioca:active { transform: scale(.92); }
+.titolo { left: 36px; top: 612px; font-size: 80px; }
+.titolo .giu { padding-left: 40px; }
+.testo { left: 40px; top: 790px; width: 250px; }
+.studio { left: 330px; top: 836px; width: 226px; padding: 14px 14px 12px; transform: rotate(-1.4deg); }
+.studio .riga-tipo { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 5px 0; border-top: 1px solid rgba(20,18,16,.1); }
+.studio .riga-tipo:first-of-type { border-top: 0; }
+.studio .parola { font-size: 27px; font-weight: 720; letter-spacing: -.045em; line-height: 1; transition: font-stretch .6s var(--elastico); }
+.studio small { font: 400 8px 'JetBrains Mono', monospace; color: #6b665e; white-space: nowrap; }
+.codice-l { left: 566px; top: 852px; width: 208px; transform: rotate(1.8deg); font-size: 7.4px; }
+.bozza-studio { left: 40px; top: 930px; width: 210px; transform: rotate(2deg); }
+.bozza-studio .polaroid__schermo { position: relative; width: 196px; height: 98px; background: #041b1a; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+
+  <div class="a palco tocca" id="palco" data-tieni>
+    <div class="palco__luce" id="luce"></div>
+    <div class="nome" id="nome">
+      <div class="nome__gemma" id="gemma"><svg viewBox="0 0 32 32" id="gemma-svg"></svg></div>
+      <div class="lettere" id="lettere"></div>
+    </div>
+    <div class="palco__vigna"></div>
+    <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+    <div class="a etichetta" style="left:40px;top:82px" data-entra>The mark</div>
+    <div class="a dida dida-palco" data-entra>The home loader, rebuilt. At <b id="istante">0.00 s</b> of 3.40 s</div>
+  </div>
+
+  <svg class="a righello" id="righello" viewBox="0 0 738 104" data-tieni></svg>
+  <button class="a gioca" id="gioca" type="button" aria-label="Play or pause" data-tieni></button>
+
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The</span></span><span class="riga giu"><span>letters</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>The word does not fade in. Each letter leaves from the wake of the gem as it flies to the left, on its own arc, small, turned and out of focus, and lands sharp.</p>
+    <p>Then the word tightens, like a trailer title, and a warm reflection runs across it. Drag the keyframe on the ruler to stop it anywhere.</p>
+  </div>
+
+  <div class="foglietto studio" id="studio">
+    <div class="riga-tipo"><span class="parola" style="font-stretch:100%">Animorio</span><small>wdth 100</small></div>
+    <div class="riga-tipo"><span class="parola" style="font-stretch:116%">Animorio</span><small>wdth 116</small></div>
+    <div class="riga-tipo"><span class="parola" style="font-stretch:125%">Animorio</span><small>wdth 125</small></div>
+  </div>
+
+  <div class="codice codice-l" id="codice"><span class="c">/* the letters leave the wake */</span>
+<span class="k">const</span> TRACCIA = <span class="n">0.09</span> * em;
+<span class="k">const</span> USCITA = (i) =&gt; <span class="n">1.36</span> + i * <span class="n">0.06</span>;
+gsap.set(dentro, {
+  scale: <span class="n">0.2</span>, rotation: <span class="n">-55</span>,
+  autoAlpha: <span class="n">0</span>, filter: <span class="n">'blur(12px)'</span> });
+tl.to(lettere, { x: <span class="n">0</span>,
+  duration: <span class="n">0.95</span>, ease: <span class="n">'power3.inOut'</span> }, <span class="n">1.75</span>);</div>
+
+  <div class="polaroid bozza-studio" id="bozza">
+    <div class="polaroid__schermo" id="bozza-schermo"></div>
+    <div class="polaroid__piede"><b>STUDY, NOT USED</b><span class="penna">all at once</span></div>
+  </div>
+
+  <div class="a piede" style="left:40px" data-entra>THE MARK</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+/* ---- valori da cambiare ---- */
+const PAUSA_FRA_I_GIRI = 1.8;   /* secondi fermi sulla parola finita prima di ricominciare */
+
+AB.avvia((tl) => {
+const { $, $$, el, html, FERMO, RIDOTTO, HOVER, penne } = AB;
+const PAROLA = 'Animorio';
+
+/* ---- il palco: la stessa costruzione di marchioCheNasce() in src/scripts/app.js ---- */
+const lettere = $('#lettere');
+const spans = PAROLA.split('').map((c) => { const l = html('span', 'lettera', lettere); const d = html('span', '', l, c); return { l, d }; });
+const riflesso = html('span', 'riflesso', lettere, PAROLA);
+const gemma = $('#gemma');
+const r = AB.rombo($('#gemma-svg'));
+const lampo = AB.lampoIn(r.g);
+
+const scala = () => $('#pagina').getBoundingClientRect().width / 794;
+const s = scala();
+const em = 78;
+const TRACCIA = 0.09 * em;
+const rNome = $('#nome').getBoundingClientRect(), rLet = lettere.getBoundingClientRect(), rG = gemma.getBoundingClientRect();
+/* il centro della parola intera (gemma e lettere) */
+const centroNome = (Math.min(rG.left, rLet.left) + Math.max(rG.right, rLet.right)) / 2;
+const centroGemma = rG.left + rG.width / 2;
+const alCentro = (centroNome - centroGemma) / s;
+const VOLO = { da: 1.0, dura: 1.05, alto: 0.62 * em };
+const curva = gsap.parseEase('power2.inOut'), tratto = gsap.parseEase('sine.inOut');
+const gemmaA = (t) => {
+  const p = curva(gsap.utils.clamp(0, 1, (t - VOLO.da) / VOLO.dura));
+  const q = tratto(p < 0.5 ? p * 2 : (p - 0.5) * 2);
+  return p < 0.5 ? { x: alCentro + (alCentro * 0.48 - alCentro) * q, y: -VOLO.alto * q } : { x: alCentro * 0.48 * (1 - q), y: -VOLO.alto * (1 - q) };
+};
+const USCITA = (i) => 1.36 + i * 0.06;
+const posLettere = spans.map(({ d }) => { const b = d.getBoundingClientRect(); return { cx: (b.left + b.width / 2 - rG.left - rG.width / 2) / s, w: b.width / s }; });
+const partenze = spans.map((_, i) => { const g = gemmaA(USCITA(i)); return { x: g.x - posLettere[i].cx, y: g.y }; });
+
+const film = gsap.timeline({ paused: true });
+const dentro = spans.map((x) => x.d), lett = spans.map((x) => x.l);
+film.set(gemma, { x: alCentro, scale: 1.3, rotation: 0, transformOrigin: '50% 50%' }, 0)
+  .set(lett, { x: (i) => (i - (spans.length - 1) / 2) * TRACCIA }, 0)
+  .set(dentro, { x: (i) => partenze[i].x, y: (i) => partenze[i].y, scale: 0.2, rotation: -55, autoAlpha: 0, filter: 'blur(12px)' }, 0)
+  .set(riflesso, { backgroundPosition: '115% 0' }, 0)
+  .fromTo('#luce', { opacity: 0, scale: .55 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'sine.out' }, 0);
+film.add(AB.nascita(r, lampo).paused(false), 0);
+film.to(gemma, { keyframes: { x: [alCentro, alCentro * 0.48, 0], y: [0, -VOLO.alto, 0], easeEach: 'sine.inOut' }, duration: VOLO.dura, ease: 'power2.inOut' }, VOLO.da)
+  .to(gemma, { rotation: -360, scale: 1, duration: VOLO.dura, ease: 'power3.inOut' }, VOLO.da);
+dentro.forEach((d, i) => {
+  const t = USCITA(i); const { x: x0, y: y0 } = partenze[i];
+  const alto = Math.min(y0, 0) - (0.45 + i * 0.03) * em;
+  film.to(d, { keyframes: { x: [x0, x0 * 0.42, 0], y: [y0, alto, 0], easeEach: 'sine.inOut' }, duration: 0.9, ease: 'expo.out' }, t)
+    .to(d, { scale: 1, rotation: 0, duration: 0.9, ease: 'expo.out' }, t)
+    .to(d, { autoAlpha: 1, duration: 0.22, ease: 'power1.out' }, t)
+    .to(d, { filter: 'blur(0px)', duration: 0.7, ease: 'power2.out' }, t);
+});
+film.to(lett, { x: 0, duration: 0.95, ease: 'power3.inOut' }, 1.75)
+  .to(riflesso, { backgroundPosition: '-15% 0', duration: 0.8, ease: 'power2.inOut' }, 2.66)
+  .fromTo(lampo, { x: -34, autoAlpha: 1 }, { x: 34, duration: 0.7, ease: 'power2.inOut', immediateRender: false }, 2.68)
+  .set(lampo, { autoAlpha: 0 }, 3.38)
+  .to({}, { duration: 0.02 }, 3.38);
+const FINE = 3.4;
+film.seek(0);
+
+/* ---- il righello: i momenti veri, come fotogrammi chiave su una timeline ---- */
+const R = $('#righello');
+const X0 = 68, X1 = 712, Y = 40;
+const tx = (t) => X0 + (t / FINE) * (X1 - X0);
+el('line', { x1: X0, x2: X1, y1: Y, y2: Y, stroke: '#141210', 'stroke-width': 1 }, R);
+for (let k = 0; k <= 34; k++) {
+  const t = k / 10, x = tx(t), forte = k % 5 === 0;
+  el('line', { x1: x, x2: x, y1: Y, y2: Y + (forte ? 9 : 5), stroke: '#141210', 'stroke-width': forte ? 1 : .6, opacity: forte ? .9 : .5 }, R);
+  if (forte) { const tt = el('text', { x, y: Y + 21, 'text-anchor': 'middle', 'font-family': 'Mona Sans', 'font-size': 8, 'font-weight': 560, fill: '#4a4640' }, R); tt.textContent = t.toFixed(1) + ' s'; }
+}
+const MOMENTI = [
+  [0.10, 'faces arrive'], [0.72, 'flash'], [1.00, 'the gem flies'], [1.36, 'first letter'],
+  [1.75, 'the word tightens'], [2.66, 'warm reflection'], [3.40, 'shutter opens'],
+];
+const chiavi = MOMENTI.map(([t, nome], i) => {
+  const x = tx(t);
+  const g = el('g', { transform: `translate(${x} ${Y})`, style: 'cursor:pointer' }, R);
+  el('path', { d: 'M0 -5.5 5.5 0 0 5.5 -5.5 0Z', fill: '#ece4d6', stroke: '#141210', 'stroke-width': 1 }, g);
+  g.addEventListener('click', () => { porta(t); });
+  return { g, t, nome, i };
+});
+const testina = el('g', { style: 'cursor:grab' }, R);
+el('line', { x1: 0, x2: 0, y1: -30, y2: 14, stroke: '#f26a1f', 'stroke-width': 1.6 }, testina);
+el('path', { d: 'M0 -8 8 0 0 8 -8 0Z', fill: '#ff8a3d', stroke: '#141210', 'stroke-width': 1.1 }, testina);
+
+/* le scritte a mano dei momenti */
+const sopra = AB.foglio('sopra', true);
+MOMENTI.forEach(([t, nome], i) => {
+  const x = 28 + tx(t), su = i % 2 === 0;
+  sopra.nota(x - (t > 3 ? 70 : 14), su ? 478 : 560, nome, 'penna', su ? -4 : 3, 1.4 + i * .1, 17);
+});
+
+/* ---- giocare, fermarsi, trascinare ---- */
+const gioca = $('#gioca');
+const ICONE = { play: '<svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>', pausa: '<svg viewBox="0 0 12 12"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>' };
+let inGiro = false, attesa = null;
+const istante = $('#istante');
+const aggiorna = () => {
+  const t = film.time();
+  istante.textContent = Math.min(t, FINE).toFixed(2) + ' s';
+  testina.setAttribute('transform', `translate(${tx(t)} ${Y})`);
+  chiavi.forEach((c) => c.g.firstChild.setAttribute('fill', t >= c.t - 0.001 ? '#ff8a3d' : '#ece4d6'));
+};
+film.eventCallback('onUpdate', aggiorna);
+function play(da) {
+  attesa && attesa.kill(); inGiro = true; gioca.innerHTML = ICONE.pausa;
+  if (da != null) film.seek(da);
+  if (film.time() >= FINE - 0.01) film.seek(0);
+  film.play();
+}
+function pausa() { attesa && attesa.kill(); inGiro = false; film.pause(); gioca.innerHTML = ICONE.play; }
+film.eventCallback('onComplete', () => { if (inGiro) attesa = gsap.delayedCall(PAUSA_FRA_I_GIRI, () => play(0)); });
+function porta(t) { pausa(); film.seek(gsap.utils.clamp(0, FINE, t)); aggiorna(); }
+gioca.addEventListener('click', () => (inGiro ? pausa() : play()));
+$('#palco').addEventListener('click', () => play(0));
+let tiro = false;
+const tempoDa = (e) => { const b = R.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width * 738; return (x - X0) / (X1 - X0) * FINE; };
+R.addEventListener('pointerdown', (e) => { tiro = true; R.setPointerCapture(e.pointerId); porta(tempoDa(e)); });
+R.addEventListener('pointermove', (e) => { if (tiro) porta(tempoDa(e)); });
+R.addEventListener('pointerup', () => { tiro = false; });
+gioca.innerHTML = ICONE.play;
+
+/* ---- lo schizzo degli archi, ricavato dai numeri veri ---- */
+const sotto = AB.foglio('sotto');
+const { rc } = sotto; const { matita, biro, marcatore } = penne;
+(function () {
+  /* l'origine dello schizzo è il punto d'arrivo della gemma; un pixel del palco vale 0,52 */
+  const k = 0.62, ox = 345, oy = 728;
+  const P = (x, y) => [ox + x * k, oy + y * k];
+  /* il volo della gemma */
+  const pts = []; for (let j = 0; j <= 30; j++) { const g = gemmaA(VOLO.da + VOLO.dura * j / 30); pts.push(P(g.x, g.y)); }
+  sotto.tratto(rc.curve(pts, { ...marcatore, strokeWidth: 1.5, roughness: 1 }), 1.9);
+  sotto.tratto(rc.polygon([P(-14, -26), P(12, 0), P(-14, 26), P(-40, 0)].map(([a, b]) => [a + 7, b]), { ...matita, strokeWidth: .9 }), 1.85);
+  /* gli archi delle lettere */
+  partenze.forEach((p, i) => {
+    const fine = posLettere[i].cx, alto = Math.min(p.y, 0) - (0.45 + i * 0.03) * em;
+    const start = { x: fine + p.x, y: p.y };
+    const arco = []; for (let j = 0; j <= 16; j++) {
+      const q = j / 16; const a = q < .5 ? tratto(q * 2) : tratto((q - .5) * 2);
+      const xs = q < .5 ? [p.x, p.x * .42] : [p.x * .42, 0], ys = q < .5 ? [p.y, alto] : [alto, 0];
+      arco.push(P(fine + xs[0] + (xs[1] - xs[0]) * a, ys[0] + (ys[1] - ys[0]) * a));
+    }
+    sotto.tratto(rc.curve(arco, { ...biro, strokeWidth: .8, roughness: .8, strokeLineDash: [3, 3], seed: 20 + i }), 2.0 + i * .06);
+    sotto.tratto(rc.circle(...P(start.x, start.y), 4, { ...biro, strokeWidth: .7, seed: 30 + i }), 2.0 + i * .06);
+    const [lx, ly] = P(fine, 0);
+    const t = el('text', { x: lx, y: ly + 15, 'text-anchor': 'middle', 'font-family': 'Mona Sans', 'font-weight': 720, 'font-size': 40, fill: 'rgba(20,18,16,.12)', style: 'font-stretch:116%' }, sotto.s);
+    t.textContent = PAROLA[i];
+  });
+  sotto.nota(560, 610, 'each letter on its own arc,<br>from where the gem was<br>at that instant', 'penna', -2, 2.4, 19);
+  sotto.freccia([[620, 670], [600, 690], [574, 700]], { ...biro, strokeWidth: .9 }, 2.5);
+  sotto.nota(360, 610, 'the gem: one full turn', 'pennarello', -3, 2.2, 17);
+  sotto.nota(560, 772, 'scale .2, &minus;55&deg;, blur 12 px<br>&rarr; sharp in 0.7 s', 'penna', 1.5, 2.6, 17);
+  /* lo studio del carattere */
+  sotto.nota(334, 812, 'how wide is the word?', 'pennarello', -2, 2.7, 18);
+})();
+const sopraStudio = AB.foglio('sopra-studio', true);
+sopraStudio.tratto(sopraStudio.rc.ellipse(452, 904, 236, 40, { ...marcatore, strokeWidth: 1.4, roughness: 1.8 }), 2.9);
+sopraStudio.nota(470, 1012, 'the loader: 116', 'pennarello', -2, 3.0, 18);
+sopraStudio.freccia([[520, 1010], [540, 960], [528, 928]], { ...marcatore, strokeWidth: 1.3 }, 3.05);
+
+/* ---- lo studio non usato: tutte insieme ---- */
+const sch = $('#bozza-schermo');
+sch.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;font:720 30px 'Mona Sans';font-stretch:116%;letter-spacing:-.045em;color:#f6f7f3"><span class="tutte">Animorio</span></div>
+  <div class="pennarello" style="position:absolute;right:8px;bottom:4px;font-size:16px;color:#ffb27a">flat</div>`;
+const studio = gsap.timeline({ paused: true, repeat: -1, repeatDelay: .6 })
+  .fromTo(sch.querySelector('.tutte'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.out' })
+  .to({}, { duration: 1.2 });
+if (HOVER) { $('#bozza').addEventListener('pointerenter', () => studio.restart()); $('#bozza').addEventListener('pointerleave', () => { studio.pause(); studio.progress(1); }); }
+else $('#bozza').addEventListener('click', () => studio.restart());
+studio.progress(1);
+AB.alzati($('#bozza'), { y: -8, s: 1.05 });
+
+/* ---- hover sullo studio del carattere: ogni riga respira sulla sua larghezza ---- */
+if (HOVER && !RIDOTTO) $$('.studio .parola').forEach((p) => {
+  const w = parseFloat(p.style.fontStretch);
+  p.parentNode.addEventListener('pointerenter', () => gsap.to(p, { fontStretch: Math.min(125, w + 9) + '%', duration: .6, ease: 'back.out(2.2)' }));
+  p.parentNode.addEventListener('pointerleave', () => gsap.to(p, { fontStretch: w + '%', duration: .5, ease: 'power3.out' }));
+});
+AB.alzati($('#studio'), { y: -6, s: 1.03 });
+AB.alzati($('#codice'), { y: -6, s: 1.03 });
+
+/* ---- l'entrata ---- */
+tl.from('#palco', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 0)
+  .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .5)
+  .from('#righello', { clipPath: 'inset(0 100% 0 0)', duration: 1.0, ease: 'power2.inOut' }, .8)
+  .from('#gioca', { scale: 0, duration: .6, ease: 'back.out(2.4)' }, 1.2)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.0, stagger: .08 }, .6)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .08 }, .9)
+  .from('#studio', { y: 50, rotation: 8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.3)
+  .from('#codice', { y: 50, rotation: -8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.45)
+  .from('#bozza', { y: 60, rotation: 12, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.6)
+  .add(() => play(0), .9);
+
+return {
+  fermo() { film.seek(3.0); aggiorna(); gioca.innerHTML = ICONE.play; },
+  ridotto() { film.seek(FINE); aggiorna(); },
+};
+});
+</script>
+</body>
+</html>

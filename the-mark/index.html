@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mark · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../comune/artbook.css">
+<style>
+.fondo { position: absolute; inset: 0; }
+.fondo svg { width: 100%; height: 100%; }
+.perfori { left: 0; top: 0; width: 34px; height: 1104px; background: #0b0a08; }
+.perfori i { position: absolute; left: 11px; width: 12px; height: 9px; border-radius: 2px; background: #1d1b18; }
+.titolo { left: 40px; top: 742px; font-size: 212px; font-weight: 740; color: var(--bianco); letter-spacing: -.055em; line-height: .8; }
+.titolo .riga > span { font-stretch: 125%; }
+.titolo .giu { padding-left: 120px; }
+.sotto-titolo { left: 64px; top: 694px; color: var(--tungsteno-chiaro); font-size: 12px; font-weight: 560; font-stretch: 112%; }
+.indice { left: 560px; top: 112px; width: 196px; padding: 18px 18px 14px; transform: rotate(2.4deg); color: var(--inchiostro); }
+.indice h2 { font-size: 10px; font-weight: 650; font-stretch: 125%; letter-spacing: .14em; margin-bottom: 10px; }
+.indice a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; color: inherit; text-decoration: none;
+  font-size: 13px; font-weight: 560; font-stretch: 100%; border-top: 1px solid rgba(20,18,16,.12); cursor: pointer; }
+.indice a span { transition: font-stretch .6s var(--elastico); }
+.indice a svg { width: 13px; height: 13px; flex: none; opacity: 0; transform: translateX(-8px); transition: transform .45s var(--elastico), opacity .2s; color: var(--tungsteno-testo); }
+@media (hover: hover) { .indice a:hover span { font-stretch: 122%; } .indice a:hover svg { opacity: 1; transform: none; } }
+.gemma { left: 274px; top: 232px; width: 240px; height: 240px; cursor: pointer; }
+.testo { left: 64px; top: 536px; width: 250px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina pagina--buia" id="pagina">
+  <div class="fondo"><svg id="fondo" viewBox="0 0 794 1104"></svg></div>
+  <pre class="trama" id="trama" style="left:60px;top:40px;transform:rotate(-7deg);transform-origin:0 0;font-size:10px"></pre>
+  <div class="a perfori" id="perfori"></div>
+
+  <div class="a testa" style="left:64px;color:var(--bianco)" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+
+  <svg class="a gemma tocca" id="gemma" viewBox="-4 -4 40 40" data-tieni></svg>
+
+  <div class="a testo" id="testo">
+    <p>A chapter about the first seconds of every visit: the keyframe that became a logo, the word that leaves from its wake, the shutter that opens every page, and the colours and the button that came with them.</p>
+    <p>Everything here is drawn from the real code of animorio.com.</p>
+  </div>
+
+  <div class="a sotto-titolo" data-entra>Chapter</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The</span></span><span class="riga giu"><span>mark</span></span></h1>
+
+  <nav class="foglietto indice" id="indice" aria-label="In this chapter">
+    <h2>IN THIS CHAPTER</h2>
+  </nav>
+</div>
+</div>
+
+<script src="../comune/js/gsap.min.js"></script>
+<script src="../comune/js/rough.js"></script>
+<script src="../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+  const { $, $$, el, html, HOVER, RIDOTTO, penne } = AB;
+
+  /* ---- il buio, la luce calda che segue il puntatore ---- */
+  const s = $('#fondo');
+  const defs = el('defs', {}, s);
+  const rg = el('radialGradient', { id: 'calda', cx: '.5', cy: '.5', r: '.5' }, defs);
+  [['0', '#8a5422', .75], ['.35', '#3d2b16', .45], ['1', '#041b1a', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, rg));
+  el('rect', { width: 794, height: 1104, fill: '#041b1a' }, s);
+  const luce = el('ellipse', { cx: 394, cy: 352, rx: 380, ry: 340, fill: 'url(#calda)' }, s);
+  const vg = el('radialGradient', { id: 'vigna', cx: '.5', cy: '.42', r: '.8' }, defs);
+  [['.5', 0], ['1', .6]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#000', 'stop-opacity': a }, vg));
+  el('rect', { width: 794, height: 1104, fill: 'url(#vigna)' }, s);
+
+  /* ---- la pellicola sul bordo ---- */
+  const perf = $('#perfori');
+  for (let y = 10; y < 1104; y += 22) html('i', '', perf).style.top = y + 'px';
+
+  /* ---- il rombo che nasce, e respira ---- */
+  const g = $('#gemma');
+  const r = AB.rombo(g);
+  const lampo = AB.lampoIn(r.g);
+  const nascita = AB.nascita(r, lampo);
+  const fluttua = gsap.timeline({ paused: true, repeat: -1, yoyo: true, defaults: { ease: 'sine.inOut' } })
+    .to(g, { y: -8, rotation: 3, duration: 2.6 });
+
+  /* ---- schizzi a gesso sopra il buio ---- */
+  const f = AB.foglio('gesso', true);
+  const { rc } = f; const gesso = penne.gesso;
+  f.tratto(rc.polygon([[394, 196], [548, 352], [394, 508], [240, 352]], { ...gesso, strokeWidth: .8, roughness: 1.8, stroke: 'rgba(255,178,122,.55)' }), 1.6);
+  f.tratto(rc.line(200, 352, 590, 352, { ...gesso, strokeWidth: .5, strokeLineDash: [4, 5], stroke: 'rgba(255,178,122,.45)' }), 1.7);
+  f.tratto(rc.line(394, 160, 394, 545, { ...gesso, strokeWidth: .5, strokeLineDash: [4, 5], stroke: 'rgba(255,178,122,.45)' }), 1.75);
+  f.nota(96, 236, 'a keyframe,<br>cut like a gem', 'pennarello', -5, 1.9, 22, '#ffb27a');
+  f.freccia([[210, 270], [240, 290], [262, 318]], { ...gesso, strokeWidth: 1.3 }, 2.0);
+  f.nota(408, 528, 'tap it: it builds itself again', 'penna', 2, 2.2, 19, 'rgba(207,235,229,.85)');
+  f.nota(410, 600, 'the light follows you', 'penna', -2, 2.4, 19, 'rgba(207,235,229,.6)');
+
+  /* ---- l'indice ---- */
+  const indice = $('#indice');
+  const verso = '<svg viewBox="0 0 14 14"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  AB.PAGINE.slice(2).forEach(([p, nome], i) => {
+    const a = html('a', '', indice, `<span>${nome}</span>${verso}`);
+    a.href = AB.RADICE + p;
+    a.addEventListener('click', (e) => { e.preventDefault(); AB.vai(i + 2 - AB.indice); });
+  });
+  const n = html('div', 'nastro', $('#pagina')); n.style.cssText = 'left:612px;top:100px;width:96px;height:20px;transform:rotate(-5deg)';
+  AB.alzati(indice, { y: -6, s: 1.02 });
+
+  $('#trama').textContent = `<svg class="marchio__rombo rombo-normale" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <g class="rombo">
+    <path d="M2 16 16 2 16 9 9 16Z" fill="#ffc896" />
+    <path d="M16 2 30 16 23 16 16 9Z" fill="#ffb27a" />
+    <path d="M30 16 16 30 16 23 23 16Z" fill="#d9602a" />
+    <path d="M16 30 2 16 9 16 16 23Z" fill="#ef7430" />
+    <path d="M16 9 23 16 16 23 9 16Z" fill="#ff8a3d" />
+    <path d="M16 9 23 16 16 23 9 16Z" fill="none" stroke="#07201f" stroke-width=".8" stroke-opacity=".45" stroke-linejoin="round" />
+    <path d="M16 2 30 16 16 30 2 16Z" fill="none" stroke="#07201f" stroke-width="1.7" stroke-linejoin="round" />
+  </g>
+</svg>
+/* Il marchio: un fotogramma chiave a rombo, tagliato a facce come una gemma disegnata a cartone.
+   Non dipende dal nome del sito. */`;
+
+  /* ---- interazioni ---- */
+  if (HOVER && !RIDOTTO) {
+    $('#pagina').addEventListener('pointermove', (e) => {
+      const b = $('#pagina').getBoundingClientRect();
+      const x = (e.clientX - b.left) / b.width * 794, y = (e.clientY - b.top) / b.height * 1104;
+      gsap.to(luce, { attr: { cx: 394 + (x - 394) * .35, cy: 352 + (y - 352) * .25 }, duration: 1.2, ease: 'power3.out' });
+    });
+    $$('.titolo .riga').forEach((riga) => {
+      const sp = riga.firstElementChild;
+      riga.addEventListener('pointerenter', () => gsap.to(sp, { fontStretch: '108%', duration: .6, ease: 'back.out(2.2)' }));
+      riga.addEventListener('pointerleave', () => gsap.to(sp, { fontStretch: '125%', duration: .6, ease: 'power3.out' }));
+    });
+  }
+  g.addEventListener('click', () => { if (!RIDOTTO) nascita.restart(); });
+
+  /* ---- l'entrata ---- */
+  tl.fromTo(luce, { opacity: 0, attr: { rx: 200, ry: 180 } }, { opacity: 1, attr: { rx: 380, ry: 340 }, duration: 1.8, ease: 'sine.out' }, 0)
+    .add(() => nascita.play(0), .15)
+    .from('#perfori i', { autoAlpha: 0, duration: .3, stagger: { each: .012, from: 'start' }, ease: 'none' }, .1)
+    .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .06 }, .3)
+    .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .5)
+    .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .1 }, 1.0)
+    .from('#indice', { y: -80, rotation: 14, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.5)' }, 1.1)
+    .from('#indice a', { x: -10, autoAlpha: 0, duration: .6, stagger: .06 }, 1.45)
+    .from('.nastro', { scaleX: 0, transformOrigin: '0 50%', duration: .4, ease: 'power2.out' }, 1.7)
+    .from('#trama', { autoAlpha: 0, duration: 1.6, ease: 'power1.out' }, .6)
+    .add(() => fluttua.play(), 1.9);
+
+  return { fermo() { nascita.progress(1); }, ridotto() { nascita.progress(1); } };
+});
+</script>
+</body>
+</html>

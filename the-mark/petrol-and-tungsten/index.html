@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petrol and tungsten · The mark · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.scala { left: 0; top: 0; width: 230px; height: 1104px; z-index: 6; }
+.banda { position: absolute; left: 0; width: 230px; height: 110.4px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 12px 40px;
+  transform-origin: 0 50%; cursor: crosshair; }
+.banda b { font-size: 11px; font-weight: 650; font-stretch: 112%; }
+.banda small { font: 400 8px 'JetBrains Mono', monospace; opacity: .75; margin-top: 2px; }
+.banda .prova { position: absolute; right: 14px; top: 12px; text-align: right; font-size: 9px; font-weight: 560; line-height: 1.5; opacity: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.banda .prova span { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1; margin-bottom: 4px; }
+.tungsteno { left: 168px; top: 610px; width: 196px; height: 196px; z-index: 7; padding: 14px; background: var(--tungsteno); color: #07201f;
+  box-shadow: 0 2px 0 rgba(0,0,0,.08), 0 30px 50px -18px rgba(217,96,42,.75); display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; }
+.tungsteno b { font-size: 15px; font-weight: 700; font-stretch: 118%; letter-spacing: -.02em; }
+.tungsteno small { font: 400 9px 'JetBrains Mono', monospace; margin-top: 3px; }
+.figli { left: 194px; top: 820px; z-index: 7; display: flex; gap: 6px; }
+.figli div { width: 52px; height: 52px; padding: 6px; font: 400 6.6px/1.3 'JetBrains Mono', monospace; display: flex; align-items: flex-end; box-shadow: 0 6px 12px -6px rgba(40,25,5,.5); }
+.titolo { left: 272px; top: 96px; font-size: 76px; }
+.titolo .giu { padding-left: 52px; }
+.testo { left: 276px; top: 362px; width: 258px; }
+.contrasti { left: 562px; top: 316px; width: 206px; padding: 14px 14px 10px; transform: rotate(1.8deg); }
+.contrasti h4 { font-size: 10px; font-weight: 680; font-stretch: 118%; margin-bottom: 8px; }
+.contrasti .r { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid rgba(20,18,16,.1); }
+.contrasti .r i { display: grid; place-items: center; height: 24px; border-radius: 3px; font-style: normal; font-size: 12px; font-weight: 680; }
+.contrasti .r span { font-size: 8.4px; line-height: 1.25; }
+.contrasti .r b { font-size: 11px; font-weight: 680; font-variant-numeric: tabular-nums; }
+.schermo { left: 392px; top: 572px; width: 230px; height: 150px; cursor: pointer; }
+.schermo__vetro { position: absolute; left: 30px; top: 10px; width: 170px; height: 104px; border-radius: 8px; background: #041b1a; border: 3px solid #141210; overflow: hidden; }
+.schermo__vetro i { position: absolute; inset: 0; background: radial-gradient(70% 70% at 50% 50%, #ffb27a, #ff8a3d 40%, #d9602a); opacity: 0; }
+.schermo__piede { position: absolute; left: 100px; top: 116px; width: 30px; height: 18px; background: #141210; clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
+.schermo__luce { position: absolute; left: -90px; top: -40px; width: 410px; height: 260px; background: radial-gradient(50% 50% at 50% 45%, rgba(255,138,61,.42), transparent 70%); opacity: 0; pointer-events: none; mix-blend-mode: multiply; }
+.cyera { left: 300px; top: 860px; width: 250px; padding: 14px; transform: rotate(-2deg); }
+.cyera h4 { font-size: 10px; font-weight: 680; font-stretch: 118%; margin-bottom: 8px; }
+.cyera .file { display: flex; gap: 6px; }
+.cyera .file div { width: 50px; height: 50px; border-radius: 2px; }
+.arancio-carta { left: 606px; top: 600px; width: 180px; }
+.arancio-carta p { white-space: nowrap; font-size: 19px; font-weight: 680; letter-spacing: -.03em; line-height: 1.1; }
+.codice-t { left: 588px; top: 880px; width: 184px; transform: rotate(2.4deg); font-size: 8px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <pre class="trama" id="trama" style="left:250px;top:30px;transform:rotate(3deg);transform-origin:0 0"></pre>
+
+  <div class="a scala" id="scala" data-tieni></div>
+  <div class="a tungsteno" id="tungsteno"><b>Tungsten</b><small>#ff8a3d</small></div>
+  <div class="a figli" id="figli">
+    <div style="background:#d9602a;color:#07201f">shadow<br>#d9602a</div>
+    <div style="background:#ffb27a;color:#07201f">light<br>#ffb27a</div>
+    <div style="background:#a8440c;color:#f6f7f3">text<br>#a8440c</div>
+  </div>
+
+  <div class="a testa" style="left:276px" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:276px;top:82px" data-entra>The mark</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Petrol</span></span><span class="riga giu"><span>and</span></span><span class="riga"><span>tungsten</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>A saturated petrol green and the orange of a tungsten lamp: the colour pair of cinema. Petrol in ten steps, from the night of the footer to the paper of the pages, and one accent only.</p>
+    <p>No soft grey shadows: the light comes from the screens. Hover the steps to read them.</p>
+  </div>
+
+  <div class="foglietto contrasti" id="contrasti"><h4>Measured contrast</h4></div>
+
+  <div class="a schermo tocca" id="schermo">
+    <div class="schermo__luce" id="luce"></div>
+    <div class="schermo__vetro"><i id="vetro"></i></div>
+    <div class="schermo__piede"></div>
+  </div>
+
+  <div class="a arancio-carta" id="arancio">
+    <p style="color:#ff8a3d">Tungsten on paper</p>
+    <p style="color:#a8440c;margin-top:30px">Tungsten text</p>
+  </div>
+
+  <div class="foglietto cyera" id="cyera">
+    <h4>From Cyera, Secure the Unknown</h4>
+    <div class="file"><div style="background:#5b3df5"></div><div style="background:#c8f03c"></div><div style="background:#146662;margin-left:24px"></div><div style="background:#ff8a3d"></div></div>
+  </div>
+
+  <div class="codice codice-t" id="codice"><span class="c">/* tokens.css */</span>
+--p-900: <span class="n">#041b1a</span>;
+--p-800: <span class="n">#072a29</span>;
+--p-500: <span class="n">#146662</span>;
+--p-050: <span class="n">#eef3ef</span>;
+--tungsteno: <span class="n">#ff8a3d</span>;
+--tungsteno-testo: <span class="n">#a8440c</span>;</div>
+
+  <div class="a piede" style="left:276px" data-entra>THE MARK</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, $$, el, html, FERMO, RIDOTTO, HOVER, penne } = AB;
+
+/* ---- il contrasto, con la formula WCAG ---- */
+const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const contrasto = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+const fmt = (n) => n.toFixed(1) + ':1';
+const BIANCO = '#f6f7f3', INCHIOSTRO = '#07201f';
+
+/* ---- la scala del petrolio (MASTER.md) ---- */
+const SCALA = [
+  ['p-900', '#041b1a', 'outlines, code'], ['p-800', '#072a29', 'night, footer'], ['p-700', '#0b3b39', 'dark sections'], ['p-600', '#0f4f4c', ''],
+  ['p-500', '#146662', 'the 3D sky'], ['p-400', '#1c817b', 'the test tick'], ['p-300', '#3aa39b', '3D objects'], ['p-200', '#86cfc4', 'mint'],
+  ['p-100', '#cfebe5', 'light previews'], ['p-050', '#eef3ef', 'paper'],
+];
+const scala = $('#scala');
+const bande = SCALA.map(([n, c, uso], i) => {
+  const chiara = lum(c) > .3; const testo = chiara ? INCHIOSTRO : BIANCO;
+  const b = html('div', 'banda', scala, `<b>${n}</b><small>${c}${uso ? ' &middot; ' + uso : ''}</small>
+    <div class="prova"><span>Aa</span>${fmt(contrasto(c, BIANCO))} with white<br>${fmt(contrasto(c, INCHIOSTRO))} with ink</div>`);
+  b.style.cssText = `top:${i * 110.4}px;background:${c};color:${testo}`;
+  if (HOVER && !RIDOTTO) {
+    b.addEventListener('pointerenter', () => { gsap.to(b, { scaleX: 1.42, duration: .6, ease: 'back.out(1.8)', zIndex: 8 }); gsap.to(b.querySelector('.prova'), { opacity: 1, x: 0, duration: .4, delay: .1 }); gsap.to(b.children, { scaleX: 1 / 1.42, transformOrigin: '0 50%', duration: .6, ease: 'back.out(1.8)' }); });
+    b.addEventListener('pointerleave', () => { gsap.to(b, { scaleX: 1, duration: .5, ease: 'power3.out', zIndex: '' }); gsap.to(b.querySelector('.prova'), { opacity: 0, duration: .2 }); gsap.to(b.children, { scaleX: 1, duration: .5, ease: 'power3.out' }); });
+  } else b.addEventListener('click', () => { const p = b.querySelector('.prova'); gsap.to(p, { opacity: +getComputedStyle(p).opacity > .5 ? 0 : 1, duration: .3 }); });
+  return b;
+});
+
+/* ---- i contrasti, misurati ora ---- */
+const COPPIE = [
+  ['white on p-700', BIANCO, '#0b3b39'], ['ink on paper', INCHIOSTRO, '#eef3ef'], ['soft text on paper', '#3f5452', '#eef3ef'],
+  ['mint on p-800', '#86cfc4', '#072a29'], ['tungsten on p-800', '#ff8a3d', '#072a29'], ['tungsten text on paper', '#a8440c', '#eef3ef'], ['tungsten on paper', '#ff8a3d', '#eef3ef'],
+];
+const cont = $('#contrasti');
+const righe = COPPIE.map(([nome, a, b]) => html('div', 'r', cont, `<i style="background:${b};color:${a}">Aa</i><span>${nome}</span><b>${fmt(contrasto(a, b))}</b>`));
+
+/* ---- lo schermo che si accende ---- */
+const accendi = (su) => { gsap.to('#vetro', { opacity: su ? 1 : 0, duration: su ? .35 : .6, ease: 'power2.out' }); gsap.to('#luce', { opacity: su ? 1 : 0, duration: su ? .5 : .8 }); };
+if (HOVER) { $('#schermo').addEventListener('pointerenter', () => accendi(true)); $('#schermo').addEventListener('pointerleave', () => accendi(false)); }
+let acceso = false; $('#schermo').addEventListener('click', () => { acceso = !acceso; accendi(acceso); });
+
+/* ---- appunti ---- */
+const sopra = AB.foglio('sopra', true);
+const { rc } = sopra; const { matita, biro, marcatore } = penne;
+sopra.nota(398, 716, 'light comes from the screens', 'pennarello', -2, 2.2, 19);
+sopra.nota(404, 744, 'hover: it turns orange, like the site', 'penna', -1, 2.3, 16);
+/* l'arancio pieno sulla carta: solo forme */
+const lw = AB.larghezza('Tungsten on paper', '680 19px "Mona Sans"');
+sopra.tratto(rc.line(602, 612, 610 + lw, 609, { ...marcatore, stroke: '#141210', strokeWidth: 1.4, roughness: 1.2, seed: 90 }), 2.4);
+sopra.nota(608, 628, 'only for shapes, never text: ' + fmt(contrasto('#ff8a3d', '#eef3ef')), 'penna', -1.5, 2.5, 15);
+sopra.nota(608, 690, 'the text uses #a8440c: ' + fmt(contrasto('#a8440c', '#eef3ef')), 'penna', 1, 2.6, 15);
+/* Cyera: lasciati il viola e il lime */
+sopra.tratto(rc.line(314, 906, 418, 956, { ...marcatore, strokeWidth: 1.8, seed: 91 }), 2.7);
+sopra.tratto(rc.line(418, 906, 314, 956, { ...marcatore, strokeWidth: 1.8, seed: 92 }), 2.75);
+sopra.freccia([[424, 930], [440, 924], [452, 930]], { ...biro, strokeWidth: .9 }, 2.8);
+sopra.nota(304, 968, 'kept the idea: one saturated colour<br>and a complementary accent.<br>left the violet and the lime', 'penna', -2, 2.85, 16);
+sopra.nota(176, 584, 'one accent, only one', 'pennarello', -3, 2.0, 19, '#141210');
+sopra.nota(566, 284, 'checked live, WCAG formula', 'penna', 2, 1.8, 16);
+
+$('#trama').textContent = `:root {
+  --p-900: #041b1a;  --p-800: #072a29;  --p-700: #0b3b39;  --p-600: #0f4f4c;  --p-500: #146662;
+  --p-400: #1c817b;  --p-300: #3aa39b;  --p-200: #86cfc4;  --p-100: #cfebe5;  --p-050: #eef3ef;
+  --tungsteno: #ff8a3d;  --tungsteno-ombra: #d9602a;  --tungsteno-chiaro: #ffb27a;  --tungsteno-testo: #a8440c;
+  --bianco: #f6f7f3;  --inchiostro: #07201f;
+}
+/* L'arancio pieno su carta si usa solo per forme, mai per testo. */`;
+
+AB.alzati($('#contrasti'), { y: -6, s: 1.02 });
+AB.alzati($('#cyera'), { y: -6, s: 1.03 });
+AB.alzati($('#codice'), { y: -6, s: 1.03 });
+if (HOVER && !RIDOTTO) {
+  const t = $('#tungsteno');
+  t.addEventListener('pointerenter', () => gsap.to(t, { rotation: 0, scale: 1.05, duration: .6, ease: 'back.out(2)' }));
+  t.addEventListener('pointerleave', () => gsap.to(t, { rotation: -4, scale: 1, duration: .6, ease: 'power3.out' }));
+}
+gsap.set('#tungsteno', { rotation: -4 });
+
+/* ---- l'entrata: la scala si dipinge dall'alto, una banda alla volta ---- */
+tl.from(bande, { scaleX: 0, duration: .9, ease: 'expo.out', stagger: .05 }, 0)
+  .from('#tungsteno', { scale: 0, rotation: -40, duration: 1.0, ease: 'back.out(1.6)' }, .7)
+  .from('#figli > div', { y: 30, autoAlpha: 0, duration: .7, ease: 'back.out(2)', stagger: .07 }, 1.0)
+  .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .2)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.0, stagger: .08 }, .35)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .08 }, .8)
+  .from('#contrasti', { y: -60, rotation: 10, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.1)
+  .from(righe, { x: -10, autoAlpha: 0, duration: .5, stagger: .05 }, 1.4)
+  .from('#schermo', { y: 30, autoAlpha: 0, duration: .8 }, 1.3)
+  .from('#arancio p', { y: 20, autoAlpha: 0, duration: .8, stagger: .1 }, 1.5)
+  .from('#cyera', { y: 60, rotation: -10, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.6)
+  .from('#codice', { y: 60, rotation: 10, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.75)
+  .from('#trama', { autoAlpha: 0, duration: 1.4 }, 1.0)
+  .add(() => { if (!RIDOTTO) { accendi(true); gsap.delayedCall(1.2, () => accendi(false)); } }, 2.4);
+});
+</script>
+</body>
+</html>

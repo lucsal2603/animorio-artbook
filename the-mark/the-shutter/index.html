@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The shutter · The mark · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 36px; top: 104px; font-size: 92px; }
+.titolo .giu { padding-left: 64px; }
+.testo { left: 486px; top: 112px; width: 268px; }
+.palco { left: 0; top: 318px; width: 794px; height: 372px; overflow: hidden; cursor: pointer; background: var(--p-050); }
+.vista { position: absolute; inset: 0; }
+/* la libreria: schede chiare */
+.vista--libreria { background: #eef3ef; }
+.vista--libreria h3 { position: absolute; left: 56px; top: 44px; font-size: 44px; font-weight: 640; font-stretch: 110%; letter-spacing: -.04em; color: #07201f; }
+.vista--libreria .griglia { position: absolute; left: 56px; right: 56px; top: 118px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.vista--libreria .scheda { height: 96px; border-radius: 10px; background: #cfebe5; position: relative; overflow: hidden; }
+.vista--libreria .scheda:nth-child(3n) { background: #072a29; } .vista--libreria .scheda:nth-child(4n+2) { background: #86cfc4; }
+.vista--libreria .scheda svg { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); }
+.vista--libreria .riga-n { height: 7px; border-radius: 4px; background: rgba(7,32,31,.18); margin-top: 8px; }
+.vista--libreria .riga-n + .riga-n { width: 60%; }
+/* il giornale: notte */
+.vista--giornale { background: #072a29; color: #f6f7f3; }
+.vista--giornale h3 { position: absolute; left: 56px; top: 54px; width: 460px; font-size: 58px; line-height: .9; font-weight: 680; font-stretch: 118%; letter-spacing: -.045em; }
+.vista--giornale .immagine { position: absolute; right: 56px; top: 52px; width: 210px; height: 268px; border-radius: 14px; background: radial-gradient(70% 60% at 40% 40%, #ff8a3d, #d9602a 45%, #0b3b39 80%); }
+.vista--giornale p { position: absolute; left: 58px; top: 248px; width: 300px; font-size: 13px; line-height: 1.5; color: rgba(246,247,243,.72); }
+.colonne { position: absolute; inset: 0; display: flex; pointer-events: none; z-index: 3; }
+.colonne i { display: block; height: 100%; background: #072a29; transform: scaleY(0); box-shadow: inset -1px 0 rgba(255,255,255,.04); }
+.palco__nota { position: absolute; right: 22px; bottom: 14px; z-index: 4; }
+.hayler { left: 432px; top: 726px; width: 330px; padding: 16px 18px 14px; transform: rotate(1.6deg); }
+.hayler h4 { font-size: 11px; font-weight: 680; font-stretch: 118%; margin-bottom: 8px; }
+.hayler .col2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hayler b { display: block; font-size: 8px; font-weight: 650; letter-spacing: .12em; font-stretch: 125%; margin-bottom: 4px; color: #4a4640; }
+.hayler li { list-style: none; font-size: 10px; line-height: 1.35; padding: 3px 0; border-top: 1px solid rgba(20,18,16,.1); }
+.hayler .lasciato li { color: #6b665e; }
+.hayler .scartata { color: var(--inchiostro); text-decoration: underline wavy rgba(242,106,31,.7) 1px; text-underline-offset: 3px; }
+.markup { left: 40px; top: 936px; width: 340px; transform: rotate(-1.4deg); font-size: 8.4px; }
+.cursore-bozza { left: 470px; top: 560px; width: 190px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <pre class="trama" id="trama" style="left:420px;top:960px;transform:rotate(-4deg);transform-origin:0 0"></pre>
+
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The mark</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The</span></span><span class="riga giu"><span>shutter</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>Every page of Animorio opens and closes behind four columns, 22, 18, 38 and 22 per cent of the screen. They move like a staircase, the wide one first: down in 0.7 s to close, away in 0.95 s to open.</p>
+    <p>It is the first thing inside every page. At the bottom, long pages showed for an instant before it arrived. Back, forward and the browser cache all pass through it.</p>
+  </div>
+
+  <div class="a palco tocca" id="palco" data-tieni>
+    <div class="vista vista--libreria" id="libreria">
+      <h3>Library</h3>
+      <div class="griglia" id="griglia"></div>
+    </div>
+    <div class="vista vista--giornale" id="giornale" style="visibility:hidden">
+      <h3>How it's made</h3>
+      <div class="immagine"></div>
+      <p>Sites with animation, taken apart: what moves, how, and with which curve.</p>
+    </div>
+    <div class="colonne" id="colonne"><i style="width:22%"></i><i style="width:18%"></i><i style="width:38%"></i><i style="width:22%"></i></div>
+    <div class="palco__nota pennarello" id="palco-nota" style="font-size:20px">tap to turn the page</div>
+  </div>
+
+  <div class="foglietto hayler" id="hayler">
+    <h4>From Hayler, a Clapat template</h4>
+    <div class="col2">
+      <ul><b>TAKEN</b>
+        <li>columns for loading and page changes</li>
+        <li>light and dark sections in steps</li>
+        <li>words falling from above</li>
+        <li>a marquee tied to speed</li>
+      </ul>
+      <ul class="lasciato"><b>LEFT</b>
+        <li>the lilac</li>
+        <li><span class="scartata" id="cursore">the square cursor</span></li>
+        <li>the 0 to 100 counter</li>
+        <li>a 3 s loader at every visit</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="codice markup" id="markup"><span class="c">&lt;!-- Base.astro: the shutter sits at the top --&gt;</span>
+<span class="k">&lt;body&gt;</span>
+  <span class="k">&lt;Simboli /&gt;</span>
+  <span class="k">&lt;div</span> class=<span class="n">"otturatore"</span> aria-hidden=<span class="n">"true"</span><span class="k">&gt;</span>
+    <span class="k">&lt;span</span> style=<span class="n">"--f: 22"</span><span class="k">&gt;&lt;/span&gt;</span><span class="k">&lt;span</span> style=<span class="n">"--f: 18"</span><span class="k">&gt;&lt;/span&gt;</span>
+    <span class="k">&lt;span</span> style=<span class="n">"--f: 38"</span><span class="k">&gt;&lt;/span&gt;</span><span class="k">&lt;span</span> style=<span class="n">"--f: 22"</span><span class="k">&gt;&lt;/span&gt;</span></div>
+
+  <div class="polaroid bozza cursore-bozza" id="bozza-cursore">
+    <div class="polaroid__schermo" style="position:relative;width:176px;height:110px;background:#eef3ef;overflow:hidden"></div>
+    <div class="polaroid__piede"><b>LEFT AT HAYLER</b><span class="penna">a cursor with states</span></div>
+  </div>
+
+  <div class="a piede" style="left:40px" data-entra>THE MARK</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+/* ---- valori da cambiare ---- */
+const CHIUDE = 0.7;        /* secondi: le colonne scendono */
+const APRE = 0.95;         /* secondi: le colonne se ne vanno */
+const OGNI = 3.2;          /* secondi fra un giro di pagina e l'altro, da solo */
+
+AB.avvia((tl) => {
+const { $, $$, el, html, FERMO, RIDOTTO, HOVER, penne } = AB;
+const ORDINE = [2, 0, 3, 1];
+
+/* ---- il palco: due pagine del sito, l'otturatore in mezzo ---- */
+const griglia = $('#griglia');
+const gemma = '<svg viewBox="0 0 32 32"><path d="M2 16 16 2 16 9 9 16Z" fill="#ffc896"/><path d="M16 2 30 16 23 16 16 9Z" fill="#ffb27a"/><path d="M30 16 16 30 16 23 23 16Z" fill="#d9602a"/><path d="M16 30 2 16 9 16 16 23Z" fill="#ef7430"/><path d="M16 9 23 16 16 23 9 16Z" fill="#ff8a3d"/><path d="M16 2 30 16 16 30 2 16Z" fill="none" stroke="#07201f" stroke-width="1.7"/></svg>';
+for (let i = 0; i < 8; i++) html('div', '', griglia, `<div class="scheda">${i % 3 === 1 ? gemma : ''}</div><div class="riga-n"></div><div class="riga-n"></div>`);
+const colonne = ORDINE.map((i) => $('#colonne').children[i]);
+const viste = [$('#libreria'), $('#giornale')];
+let qui = 0, corre = null, giro = null;
+function gira() {
+  if (corre && corre.isActive()) return;
+  const dopo = 1 - qui;
+  const entra = viste[dopo].querySelectorAll('h3, .griglia > *, .immagine, p');
+  corre = gsap.timeline()
+    .fromTo(colonne, { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: CHIUDE, ease: 'expo.inOut', stagger: 0.06 })
+    .add(() => { viste[qui].style.visibility = 'hidden'; viste[dopo].style.visibility = 'visible'; qui = dopo; })
+    .to(colonne, { scaleY: 0, transformOrigin: '50% 100%', duration: APRE, ease: 'expo.inOut', stagger: 0.07 }, '+=.12')
+    .from(entra, { y: 30, autoAlpha: 0, duration: .8, ease: 'expo.out', stagger: .03 }, '<.25');
+  /* l'orologio dello schizzo segue il giro vero */
+  segui();
+}
+function automatico() { giro && giro.kill(); if (!RIDOTTO) giro = gsap.delayedCall(OGNI, () => { gira(); automatico(); }); }
+$('#palco').addEventListener('click', () => { gira(); automatico(); });
+
+/* ---- lo schizzo dei tempi: ogni colonna una riga ---- */
+const sotto = AB.foglio('sotto');
+const { rc } = sotto; const { matita, biro, marcatore } = penne;
+const G = { x0: 92, y0: 748, w: 300, riga: 26, sec: 140 };
+const larghe = [22, 18, 38, 22];
+const testina = el('line', { x1: G.x0, x2: G.x0, y1: G.y0 - 12, y2: G.y0 + 4 * G.riga + 4, stroke: '#f26a1f', 'stroke-width': 1.6, opacity: 0 }, sotto.s);
+(function () {
+  sotto.nota(40, 714, 'the timing', 'pennarello', -2, 1.5, 20);
+  ORDINE.forEach((c, r) => {
+    const y = G.y0 + r * G.riga;
+    const tt = el('text', { x: G.x0 - 12, y: y + 14, 'text-anchor': 'end', 'font-family': 'Mona Sans', 'font-size': 9, 'font-weight': 620, fill: '#2a2723' }, sotto.s);
+    tt.textContent = larghe[c] + '%';
+    const chiude = { x: G.x0 + r * 0.06 * G.sec, w: CHIUDE * G.sec };
+    const apre = { x: G.x0 + (3 * 0.06 + CHIUDE + 0.12 + r * 0.07) * G.sec, w: APRE * G.sec };
+    sotto.tratto(rc.rectangle(chiude.x, y + 4, chiude.w, 14, { ...matita, fill: 'rgba(7,42,41,.5)', fillStyle: 'hachure', hachureGap: 2.4, fillWeight: .5, seed: 40 + r }), 1.7 + r * .08);
+    sotto.tratto(rc.rectangle(apre.x, y + 4, apre.w, 14, { ...matita, fill: 'rgba(242,106,31,.55)', fillStyle: 'hachure', hachureGap: 2.4, fillWeight: .5, hachureAngle: 30, seed: 50 + r }), 2.0 + r * .08);
+  });
+  const fondo = G.y0 + 4 * G.riga + 6;
+  sotto.tratto(rc.line(G.x0, fondo, G.x0 + 2.2 * G.sec, fondo, { ...matita, strokeWidth: .7, roughness: .6 }), 1.6);
+  for (let k = 0; k <= 2; k += .5) {
+    const x = G.x0 + k * G.sec;
+    sotto.tratto(rc.line(x, fondo, x, fondo + 5, { ...matita, strokeWidth: .6, roughness: .4 }), 1.6);
+    const tt = el('text', { x, y: fondo + 15, 'text-anchor': 'middle', 'font-family': 'Mona Sans', 'font-size': 8, fill: '#4a4640' }, sotto.s); tt.textContent = k.toFixed(1) + ' s';
+  }
+  sotto.nota(G.x0 + 8, fondo + 22, 'close: 0.06 s apart', 'penna', -1, 2.3, 17, '#141210');
+  sotto.nota(G.x0 + 170, fondo + 22, 'open: 0.07 apart', 'penna', 1, 2.4, 17, '#f26a1f');
+  sotto.nota(G.x0 + 2.25 * G.sec - 60, G.y0 - 30, 'expo.inOut, both ways', 'penna', 2, 2.5, 17);
+})();
+function segui() {
+  if (RIDOTTO) return;
+  const durata = 3 * 0.06 + CHIUDE + 0.12 + 3 * 0.07 + APRE;
+  gsap.fromTo(testina, { attr: { x1: G.x0, x2: G.x0 }, opacity: 1 }, { attr: { x1: G.x0 + durata * G.sec, x2: G.x0 + durata * G.sec }, duration: durata, ease: 'none',
+    onComplete: () => gsap.to(testina, { opacity: 0, duration: .3 }) });
+}
+
+/* ---- appunti sopra ---- */
+const sopra = AB.foglio('sopra', true);
+(function () {
+  const { rc } = sopra;
+  sopra.nota(40, 290, 'the real page change, slowed to nothing: it is the same code', 'penna', -1.5, 1.4, 18);
+  sopra.freccia([[300, 300], [330, 318], [352, 338]], { ...biro, strokeWidth: .9 }, 1.5);
+  sopra.tratto(rc.line(0, 316, 794, 316, { ...matita, strokeWidth: .4, roughness: .3, strokeLineDash: [2, 4] }), 1.2);
+  sopra.nota(560, 260, 'the wide one goes first', 'pennarello', 3, 1.6, 19);
+  sopra.freccia([[640, 280], [570, 300], [520, 336]], marcatore, 1.7);
+  sopra.nota(396, 1000, 'first element of the body,<br>since 7 Oct', 'penna', -3, 2.6, 17);
+  sopra.nota(560, 930, 'hover the cursor that we left', 'penna', 1.4, 2.7, 16);
+  sopra.freccia([[610, 940], [622, 900], [612, 846]], { ...biro, strokeWidth: .8 }, 2.75);
+})();
+
+/* ---- la bozza: il cursore quadrato a stati di Hayler, lasciato ---- */
+AB.bozza($('#cursore'), $('#bozza-cursore'), (sc) => {
+  sc.innerHTML = `<div style="position:absolute;left:14px;top:14px;font:640 15px 'Mona Sans';letter-spacing:-.02em;color:#07201f">Project name</div>
+    <div class="link" style="position:absolute;left:14px;top:42px;width:70px;height:46px;border-radius:6px;background:#cfebe5"></div>
+    <div class="link" style="position:absolute;left:92px;top:42px;width:70px;height:46px;border-radius:6px;background:#86cfc4"></div>
+    <div class="q" style="position:absolute;left:0;top:0;width:14px;height:14px;background:#07201f;display:grid;place-items:center;font:700 6px 'Mona Sans';letter-spacing:.08em;color:#eef3ef"></div>`;
+  const q = sc.querySelector('.q');
+  return gsap.timeline({ repeat: -1, defaults: { ease: 'power3.inOut' } })
+    .set(q, { x: 30, y: 90, width: 14, height: 14, textContent: '' })
+    .to(q, { x: 34, y: 54, duration: .7 })
+    .to(q, { width: 46, height: 22, x: 26, y: 54, textContent: 'VIEW', duration: .35, ease: 'back.out(2)' })
+    .to({}, { duration: .5 })
+    .to(q, { width: 14, height: 14, textContent: '', duration: .25 })
+    .to(q, { x: 122, y: 60, duration: .7 })
+    .to(q, { width: 52, height: 22, x: 100, y: 54, textContent: 'DRAG', duration: .35, ease: 'back.out(2)' })
+    .to({}, { duration: .5 })
+    .to(q, { width: 14, height: 14, textContent: '', x: 140, y: 92, duration: .5 });
+});
+
+AB.alzati($('#hayler'), { y: -6, s: 1.02 });
+AB.alzati($('#markup'), { y: -6, s: 1.03 });
+
+$('#trama').textContent = `function apriOtturatore() {
+  gsap.set(otturatore.children, { scaleY: 1 });
+  tl.to(colonne, { scaleY: 0, transformOrigin: '50% 100%', duration: 0.95, ease: 'expo.inOut', stagger: 0.07 }, apri);
+}
+gsap.fromTo(colonne, { scaleY: 0, transformOrigin: '50% 0%' }, {
+  scaleY: 1, duration: 0.7, ease: 'expo.inOut', stagger: 0.06, overwrite: true,
+});
+const ORDINE = [2, 0, 3, 1]; /* le colonne si muovono a scalinata: la larga per prima */`;
+
+/* ---- l'entrata ---- */
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.0, stagger: .08 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .08 }, .5)
+  .fromTo(colonne, { scaleY: 1 }, { scaleY: 0, transformOrigin: '50% 100%', duration: APRE, ease: 'expo.inOut', stagger: 0.07 }, .7)
+  .from('#libreria h3, #griglia > *', { y: 30, autoAlpha: 0, duration: .8, stagger: .03 }, 1.0)
+  .from('#palco-nota', { autoAlpha: 0, duration: .5 }, 1.8)
+  .from('#hayler', { y: 50, rotation: -8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.3)
+  .from('#markup', { y: 50, rotation: 8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.45)
+  .from('#trama', { autoAlpha: 0, duration: 1.4 }, 1.0)
+  .add(() => automatico(), 2.0);
+
+return { fermo() { gsap.set(colonne, { scaleY: 0 }); }, ridotto() { gsap.set(colonne, { scaleY: 0 }); } };
+});
+</script>
+</body>
+</html>

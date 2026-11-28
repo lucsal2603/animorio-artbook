@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three skins · The mark · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.palco { left: 300px; top: 0; width: 494px; height: 640px; overflow: hidden; cursor: pointer; background: #041b1a; }
+.palco > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.palco__dida { left: 324px; top: 610px; color: rgba(246,247,243,.62); pointer-events: none; z-index: 2; }
+.palco__dida b { color: var(--tungsteno-chiaro); }
+.titolo { left: 36px; top: 104px; font-size: 80px; color: var(--carta); mix-blend-mode: difference; }
+.titolo .giu { padding-left: 46px; }
+.testo { left: 40px; top: 292px; width: 236px; }
+.scelte { left: 40px; top: 474px; display: flex; flex-direction: column; gap: 8px; z-index: 16; }
+/* i chip dei filtri del sito: un rombo vuoto che si riempie d'arancio e ruota quando è acceso */
+.chip { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid rgba(20,18,16,.22);
+  background: rgba(243,238,227,.7); font: 600 12px 'Mona Sans', sans-serif; font-stretch: 108%; color: var(--inchiostro); cursor: pointer; transition: border-color .3s, background .3s; }
+.chip i { width: 10px; height: 10px; border: 1.4px solid currentColor; transform: rotate(45deg); transition: transform .6s var(--elastico), background .3s, border-color .3s; }
+.chip small { font-size: 10px; font-weight: 500; color: #6b665e; margin-left: 2px; }
+.chip[aria-pressed='true'] { border-color: var(--inchiostro); background: var(--carta-chiara); }
+.chip[aria-pressed='true'] i { background: var(--tungsteno); border-color: var(--tungsteno-ombra); transform: rotate(135deg) scale(1.1); }
+@media (hover: hover) { .chip:hover { border-color: var(--inchiostro); } }
+.calendario { left: 0; top: 662px; width: 794px; height: 150px; }
+.tavolozze { left: 40px; top: 826px; width: 714px; height: 140px; }
+.sequenza { left: 40px; top: 972px; width: 714px; height: 92px; }
+.sequenza svg { position: absolute; top: 0; width: 100px; height: 74px; }
+.sequenza small { position: absolute; top: 78px; font-size: 7.6px; font-weight: 600; color: #4a4640; }
+.tavolozza { position: absolute; top: 0; width: 220px; padding: 12px 12px 10px; }
+.tavolozza h5 { font-size: 10px; font-weight: 650; font-stretch: 118%; margin-bottom: 8px; }
+.tavolozza .righe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tavolozza .c { height: 50px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); cursor: copy; transition: transform .4s var(--elastico); }
+.tavolozza .c:hover { transform: translateY(-3px); }
+.tavolozza small { display: block; margin-top: 4px; font: 400 7px 'JetBrains Mono', monospace; color: #6b665e; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+
+  <div class="a palco tocca" id="palco" data-tieni><svg id="palco-svg" viewBox="0 0 494 640"></svg></div>
+  <div class="a dida palco__dida" id="dida">The mark in its <b id="pelle">everyday</b> skin. Tap to change.</div>
+
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The mark</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Three</span></span><span class="riga giu"><span>skins</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>The same seven shapes, dressed by the calendar of whoever is looking. From 15 October to 1 November the gem is a carved pumpkin and bats rise from it. From 1 December to 6 January it hangs on the tree, with snow.</p>
+    <p>Nobody switches it on: the site reads the visitor's date, and the next day it is back to normal.</p>
+  </div>
+  <div class="a scelte" id="scelte" data-tieni>
+    <button class="chip" type="button" data-pelle="0" aria-pressed="true"><i></i>Every day</button>
+    <button class="chip" type="button" data-pelle="1" aria-pressed="false"><i></i>Halloween <small>15 Oct to 1 Nov</small></button>
+    <button class="chip" type="button" data-pelle="2" aria-pressed="false"><i></i>Christmas <small>1 Dec to 6 Jan</small></button>
+  </div>
+
+  <svg class="a calendario" id="calendario" viewBox="0 0 794 150"></svg>
+  <div class="a tavolozze" id="tavolozze"></div>
+  <div class="a sequenza" id="sequenza"></div>
+
+  <div class="a piede" style="left:40px" data-entra>THE MARK</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+/* ---- valori da cambiare ---- */
+const PIPISTRELLI = 9;
+const FIOCCHI = 70;
+
+AB.avvia((tl) => {
+const { $, $$, el, html, FERMO, RIDOTTO, HOVER, penne } = AB;
+
+/* ---- le tre pelli, coi colori veri di Rombo.astro, halloween.css e natale.css ---- */
+const PELLI = [
+  { nome: 'everyday', facce: ['#ffc896', '#ffb27a', '#d9602a', '#ef7430', '#ff8a3d'], cielo: ['#7a4a1e', '#3d2b16', '#0d2f2c', '#031615'] },
+  { nome: 'Halloween', facce: ['#ffb066', '#ff9a45', '#c4501c', '#e2651f', '#f47a26'], cielo: ['#5a2c14', '#352046', '#1b1026', '#0a0610'] },
+  { nome: 'Christmas', facce: ['#f2595f', '#dc3340', '#8f1322', '#b81d2d', '#f1c36a'], cielo: ['#3a4a1c', '#174a39', '#0b2a20', '#04130e'] },
+];
+
+/* ---- il palco ---- */
+const s = $('#palco-svg');
+const defs = el('defs', {}, s);
+const rg = el('radialGradient', { id: 'cielo', cx: '.5', cy: '.44', r: '.7' }, defs);
+const stop = PELLI[0].cielo.map((c, i) => el('stop', { offset: ['0', '.25', '.55', '1'][i], 'stop-color': c }, rg));
+el('rect', { width: 494, height: 640, fill: 'url(#cielo)' }, s);
+const fondoNeve = el('g', {}, s);
+const pipistrelli = el('g', {}, s);
+const grande = el('g', { transform: 'translate(247 300) scale(9) translate(-16 -16)' }, s);
+const ombra = el('ellipse', { cx: 247, cy: 488, rx: 110, ry: 12, fill: '#000', opacity: .35 }, s);
+s.insertBefore(ombra, grande);
+
+/* la zucca: picciolo e faccia (Rombo.astro) */
+const picciolo = el('g', {}, grande);
+picciolo.innerHTML = `<path d="M16 2.6C15.6.6 15.9-1.4 17.2-3" fill="none" stroke="#07201f" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M16 2.6C15.6.6 15.9-1.4 17.2-3" fill="none" stroke="#5d7a2e" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M16.6-.6C18.4-1.8 20.6-1.2 20.4.4 20.2 1.6 18.6 1.5 18.9.6" fill="none" stroke="#5d7a2e" stroke-width=".7" stroke-linecap="round" />`;
+const r = AB.rombo(grande);
+const zucca = el('g', {}, grande);
+zucca.innerHTML = `<path d="M8.6 13.6 12.4 10.4 12.9 14.4Z" fill="#ffd25a" stroke="#5a1f06" stroke-width=".35" stroke-linejoin="round" />
+  <path d="M23.4 13.6 19.6 10.4 19.1 14.4Z" fill="#ffd25a" stroke="#5a1f06" stroke-width=".35" stroke-linejoin="round" />
+  <path d="M14.8 15.4 16 13.7 17.2 15.4Z" fill="#ffd25a" stroke="#5a1f06" stroke-width=".3" stroke-linejoin="round" />
+  <path d="M8.2 17.6Q16 22.6 23.8 17.6L22.4 19.7 21 18.9 19.8 21 18 20 16.8 22.2 15.2 22.2 14 20 12.2 21 11 18.9 9.6 19.7Z" fill="#ffd25a" stroke="#5a1f06" stroke-width=".35" stroke-linejoin="round" />`;
+/* la pallina: cappuccio, gancio, agrifoglio e il riflesso (Rombo.astro) */
+const addobbo = el('g', {}, grande);
+addobbo.innerHTML = `<path d="M14.2 2.4 14.4-.6H17.6L17.8 2.4Z" fill="#d9a441" stroke="#07201f" stroke-width=".7" stroke-linejoin="round" />
+  <path d="M15.2-.5 15.2 2M16 -.5 16 2.2M16.8-.5 16.8 2" stroke="#8a6420" stroke-width=".35" />
+  <path d="M16-.7C14.6-2.4 15.2-4.4 16.8-4.2 18.2-4 18.1-2 16.9-1.4" fill="none" stroke="#07201f" stroke-width=".9" stroke-linecap="round" />
+  <path d="M17.4-.9C19.6-3.6 22.6-3.4 23.4-1.6 21.6-1.9 20.6-.6 21.4.6 19.8.2 18.6.1 17.4-.9Z" fill="#2f6b3f" stroke="#07201f" stroke-width=".45" stroke-linejoin="round" />
+  <path d="M17.4-.9C18-3.8 16.6-6 14.8-6.2 15.6-4.6 14.6-3.4 13.4-3.6 14.4-2.2 15.6-1.2 17.4-.9Z" fill="#3c7f4d" stroke="#07201f" stroke-width=".45" stroke-linejoin="round" />
+  <circle cx="18.6" cy="-1.6" r="1.05" fill="#d8283a" stroke="#07201f" stroke-width=".4" />
+  <circle cx="17.2" cy="-2.6" r=".95" fill="#e63446" stroke="#07201f" stroke-width=".4" />
+  <path d="M10.4 9.4Q12 8.6 12.8 7.2" fill="none" stroke="#fff6e8" stroke-width=".9" stroke-linecap="round" stroke-opacity=".75" />`;
+/* il filo che la tiene, dall'alto */
+const filo = el('line', { x1: 247, x2: 247, y1: -10, y2: 240, stroke: '#d9a441', 'stroke-width': 1.2, opacity: 0 }, s);
+s.insertBefore(filo, grande);
+gsap.set([picciolo, zucca, addobbo], { autoAlpha: 0, transformOrigin: '50% 0%' });
+
+/* i pipistrelli che si alzano dal marchio */
+const ALA = 'M0 0C-3-4-8-5-12-3-10-2-9 0-10 2-7 0-4 1-2 3-1 1 0 1 0 1Z';
+const pip = Array.from({ length: PIPISTRELLI }, (_, i) => {
+  const g = el('g', { opacity: 0 }, pipistrelli);
+  const corpo = el('g', {}, g);
+  el('path', { d: ALA, fill: '#0a0610' }, corpo);
+  el('path', { d: ALA, fill: '#0a0610', transform: 'scale(-1 1)' }, corpo);
+  el('ellipse', { cx: 0, cy: 1, rx: 1.6, ry: 2.6, fill: '#0a0610' }, corpo);
+  return { g, corpo, i };
+});
+function volaPipistrelli() {
+  return gsap.timeline().add(pip.map(({ g, corpo, i }) => {
+    const dx = (i - PIPISTRELLI / 2) * 46 + gsap.utils.random(-30, 30), sc = gsap.utils.random(1.1, 2.2);
+    return gsap.timeline({ delay: i * .12 })
+      .set(g, { opacity: 1, x: 247, y: 300, scale: .3 })
+      .to(g, { x: 247 + dx, y: gsap.utils.random(-60, 60), scale: sc, duration: gsap.utils.random(1.6, 2.4), ease: 'power1.in' }, 0)
+      .to(g, { opacity: 0, duration: .4 }, '-=.4')
+      .fromTo(corpo, { scaleY: 1 }, { scaleY: .35, duration: .09, yoyo: true, repeat: 22, ease: 'sine.inOut' }, 0);
+  }), 0);
+}
+/* la neve su tre piani */
+const fiocchi = Array.from({ length: FIOCCHI }, (_, i) => {
+  const piano = i % 3;
+  return { c: el('circle', { r: [1.1, 1.8, 2.8][piano], fill: '#fbf8f1', opacity: 0 }, piano === 2 ? s : fondoNeve), piano };
+});
+let neve = null;
+function nevica() {
+  neve = gsap.timeline();
+  fiocchi.forEach(({ c, piano }) => {
+    const x = gsap.utils.random(0, 494), dur = [9, 6.5, 4.5][piano];
+    neve.add(gsap.timeline({ repeat: -1, delay: gsap.utils.random(0, dur) })
+      .fromTo(c, { attr: { cx: x, cy: -10 }, opacity: [.5, .75, .9][piano] }, { attr: { cx: x + gsap.utils.random(-30, 30), cy: 650 }, duration: dur, ease: 'none' }), 0);
+  });
+}
+function smettiNeve() { if (neve) { neve.kill(); neve = null; } gsap.to(fiocchi.map((f) => f.c), { opacity: 0, duration: .5 }); }
+let volo = null;
+
+/* ---- cambiare pelle ---- */
+let attuale = 0;
+function pelle(n, subito) {
+  if (n === attuale && !subito) return;
+  attuale = n; const P = PELLI[n];
+  const d = subito || RIDOTTO ? 0 : 1;
+  $('#pelle').textContent = P.nome;
+  $$('.chip').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.pelle === n)));
+  stop.forEach((st, i) => gsap.to(st, { attr: { 'stop-color': P.cielo[i] }, duration: d, ease: 'power2.inOut' }));
+  r.f.forEach((f, i) => gsap.to(f, { attr: { fill: P.facce[i] }, duration: d * .8, ease: 'power2.inOut', delay: i * .04 * d }));
+  /* il marchio fa un salto mentre cambia */
+  if (d) gsap.fromTo(r.g, { scale: 1, transformOrigin: '50% 50%' }, { keyframes: [{ scale: .86, rotation: -8, duration: .2, ease: 'power2.in' }, { scale: 1, rotation: 0, duration: .7, ease: 'back.out(2.4)' }] });
+  gsap.to([picciolo, zucca], { autoAlpha: n === 1 ? 1 : 0, y: 0, scale: 1, duration: d * .3 });
+  if (n === 1) gsap.fromTo([zucca, picciolo], { autoAlpha: 0, scale: .7, y: -1 }, { autoAlpha: 1, scale: 1, y: 0, duration: d * .55, ease: 'back.out(2.4)', delay: d * .45, stagger: .08 });
+  /* la pallina: come nel caricamento di Natale, cappuccio e agrifoglio scendono con back.out(2.4) */
+  gsap.to(addobbo, { autoAlpha: 0, duration: d * .2 }); gsap.to(filo, { opacity: 0, duration: d * .2 });
+  if (n === 2) { gsap.fromTo(addobbo, { autoAlpha: 0, y: -6, scale: .7 }, { autoAlpha: 1, y: 0, scale: 1, duration: d * .55, ease: 'back.out(2.4)', delay: d * .45 }); gsap.to(filo, { opacity: .8, duration: d * .6, delay: d * .4 }); }
+  volo && volo.kill(); gsap.set(pip.map((p) => p.g), { opacity: 0 });
+  if (n === 1 && !RIDOTTO) volo = gsap.delayedCall(d * .6, () => { volo = volaPipistrelli(); });
+  smettiNeve(); if (n === 2 && !RIDOTTO) nevica();
+  /* la pallina oscilla appesa, la zucca no */
+  gsap.killTweensOf(grande, 'rotation');
+  if (n === 2 && !RIDOTTO) gsap.fromTo(grande, { rotation: -3, svgOrigin: '247 -10' }, { rotation: 3, svgOrigin: '247 -10', duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  else gsap.to(grande, { rotation: 0, svgOrigin: '247 -10', duration: .6 });
+}
+$('#scelte').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) pelle(+c.dataset.pelle); });
+$('#palco').addEventListener('click', () => pelle((attuale + 1) % 3));
+
+/* ---- il calendario a mano ---- */
+const cal = { s: $('#calendario') }; const rcc = rough.svg(cal.s);
+const tratti = [];
+(function () {
+  const x0 = 40, x1 = 754, y = 74, giorni = 365;
+  const X = (g) => x0 + g / giorni * (x1 - x0);
+  const mesi = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const inizio = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  tratti.push([rcc.line(x0, y, x1, y, { ...penne.matita, strokeWidth: .8, roughness: .7 }), 1.5]);
+  inizio.forEach((g, i) => {
+    tratti.push([rcc.line(X(g), y - 5, X(g), y + 5, { ...penne.matita, strokeWidth: .6, roughness: .5, seed: 60 + i }), 1.55]);
+    const t = el('text', { x: X(g) + 4, y: y + 20, 'font-family': 'Mona Sans', 'font-size': 9, 'font-weight': 560, fill: '#4a4640' }, cal.s); t.textContent = mesi[i];
+  });
+  /* Halloween: 15 ottobre - 1 novembre */
+  tratti.push([rcc.rectangle(X(273 + 14), y - 13, X(305) - X(273 + 14), 26, { stroke: '#5a3d74', strokeWidth: 1.2, roughness: 1.4, fill: 'rgba(90,61,116,.45)', fillStyle: 'hachure', hachureGap: 2.4, seed: 70 }), 1.8]);
+  /* Natale: 1 dicembre - 6 gennaio, che gira l'anno */
+  tratti.push([rcc.rectangle(X(334), y - 13, X(365) - X(334), 26, { stroke: '#b81d2d', strokeWidth: 1.2, roughness: 1.4, fill: 'rgba(184,29,45,.4)', fillStyle: 'hachure', hachureGap: 2.4, hachureAngle: 30, seed: 71 }), 1.9]);
+  tratti.push([rcc.rectangle(X(0), y - 13, X(6) - X(0), 26, { stroke: '#b81d2d', strokeWidth: 1.2, roughness: 1.4, fill: 'rgba(184,29,45,.4)', fillStyle: 'hachure', hachureGap: 2.4, hachureAngle: 30, seed: 72 }), 1.95]);
+  tratti.push([rcc.curve([[X(360), y - 18], [X(300), y - 64], [X(120), y - 72], [X(8), y - 22]], { ...penne.biro, strokeWidth: .8, strokeLineDash: [4, 4], seed: 73 }), 2.05]);
+  /* oggi */
+  const oggi = new Date(); const g = Math.floor((oggi - new Date(oggi.getFullYear(), 0, 0)) / 864e5) - 1;
+  tratti.push([rcc.line(X(g), y - 26, X(g), y + 26, { stroke: '#f26a1f', strokeWidth: 1.8, roughness: .6, seed: 74 }), 2.2]);
+  cal.note = [
+    [X(273 + 6), 18, 'pumpkin, bats', 'penna', -3, 18, '#5a3d74'],
+    [636, 112, 'bauble, snow, a sleigh', 'penna', 2, 18, '#b81d2d'],
+    [X(150), -2, 'it wraps around the new year', 'penna', -1, 16],
+    [X(g) + 6, 30, 'today', 'pennarello', 0, 17],
+  ];
+})();
+const notaCal = cal.note.map(([x, y, h, cls, rot, size, col]) => {
+  const f = el('foreignObject', { x, y, width: 300, height: 40, transform: `rotate(${rot} ${x} ${y})` }, cal.s);
+  const d = html('div', cls, f, h); d.style.display = 'inline-block'; d.style.fontSize = size + 'px'; if (col) d.style.color = col; return d;
+});
+tratti.forEach(([n]) => cal.s.appendChild(n));
+
+/* ---- le tavolozze ---- */
+const TAV = [
+  ['Every day', [['#072a29', 'p-800'], ['#ff8a3d', 'tungsten'], ['#eef3ef', 'paper'], ['#07201f', 'ink']], -1.5],
+  ['Halloween', [['#120a1a', 'p-800'], ['#ff7518', 'tungsten'], ['#f2ebdd', 'paper'], ['#170d1f', 'ink']], 1.2],
+  ['Christmas', [['#071d16', 'p-800'], ['#d8283a', 'tungsten'], ['#f6f2e9', 'paper'], ['#f1c36a', 'light']], -.8],
+];
+const tavolozze = TAV.map(([nome, cc, rot], i) => {
+  const d = html('div', 'foglietto tavolozza', $('#tavolozze'), `<h5>${nome}</h5><div class="righe">${cc.map(([c, n]) => `<div><div class="c" style="background:${c}" data-hex="${c}"></div><small>${n}<br>${c}</small></div>`).join('')}</div>`);
+  d.style.left = i * 247 + 'px'; gsap.set(d, { rotation: rot });
+  const n = html('div', 'nastro', d); n.style.cssText = 'left:76px;top:-9px;width:66px;height:17px;transform:rotate(-3deg)';
+  d.addEventListener('click', () => pelle(i));
+  AB.alzati(d, { y: -6, s: 1.03 });
+  return d;
+});
+$$('.tavolozza .c').forEach((c) => c.addEventListener('click', (e) => { e.stopPropagation(); navigator.clipboard && navigator.clipboard.writeText(c.dataset.hex).catch(() => {}); const sm = c.nextElementSibling; const p = sm.innerHTML; sm.innerHTML = 'copied<br>&nbsp;'; setTimeout(() => { sm.innerHTML = p; }, 1100); }));
+
+/* ---- appunti ---- */
+const sopra = AB.foglio('sopra', true);
+sopra.nota(560, 40, 'seven shapes, three colours', 'pennarello', 3, 2.0, 19, '#ffb27a');
+sopra.nota(40, 616, 'the chips are the site\'s filters:<br>the diamond fills and turns', 'penna', -1.5, 2.2, 17);
+sopra.freccia([[150, 612], [140, 590], [118, 578]], { ...penne.biro, strokeWidth: .8 }, 2.3);
+sopra.nota(560, 800, 'tap a palette to wear it', 'penna', 1.5, 2.6, 16);
+sopra.nota(40, 948, 'into Halloween, frame by frame', 'pennarello', -1.5, 2.7, 18);
+
+/* ---- la sequenza: da tutti i giorni a Halloween, coi tempi della pagina ---- */
+const misto = (a, b, p) => gsap.utils.interpolate(a, b, p);
+const SEQ = [0, .25, .5, .75, 1, 1.4];
+const seqEl = SEQ.map((t, i) => {
+  const p = Math.min(1, t / .8), faccia = gsap.parseEase('back.out(2.4)')(gsap.utils.clamp(0, 1, (t - .45) / .55));
+  const sv = el('svg', { viewBox: '-4 -8 40 44' }, $('#sequenza'));
+  sv.style.left = (i * 122) + 'px';
+  el('rect', { x: -4, y: -8, width: 40, height: 44, fill: misto('#0d2f2c', '#1b1026', p) }, sv);
+  const g = el('g', { transform: `translate(16 16) scale(${t > 0 && t < .9 ? 1 - .14 * Math.sin(Math.min(1, t / .9) * Math.PI) : 1}) translate(-16 -16)` }, sv);
+  if (faccia > 0) { const pc = el('g', { transform: `translate(16 0) scale(${.7 + .3 * faccia}) translate(-16 0)`, opacity: Math.min(1, faccia) }, g); pc.innerHTML = picciolo.innerHTML; }
+  AB.FACCE.forEach(([d], k) => el('path', { d, fill: misto(PELLI[0].facce[k], PELLI[1].facce[k], p) }, g));
+  el('path', { d: 'M16 2 30 16 16 30 2 16Z', fill: 'none', stroke: '#07201f', 'stroke-width': 1.7, 'stroke-linejoin': 'round' }, g);
+  if (faccia > 0) { const z = el('g', { transform: `translate(16 16) scale(${.7 + .3 * faccia}) translate(-16 -16)`, opacity: Math.min(1, faccia) }, g); z.innerHTML = zucca.innerHTML; }
+  const lab = html('small', '', $('#sequenza'), t.toFixed(2) + ' s'); lab.style.left = (i * 122 + 2) + 'px';
+  return sv;
+});
+AB.alzati($('#sequenza'), { y: -4, s: 1.01 });
+
+/* ---- l'entrata ---- */
+tratti.forEach(([n, t]) => n.querySelectorAll('path').forEach((p) => {
+  if (p.getAttribute('stroke-dasharray')) { tl.from(p, { opacity: 0, duration: .4 }, t); return; }
+  const L = Math.ceil(p.getTotalLength()) + 1; p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  tl.to(p, { strokeDashoffset: 0, duration: .6, ease: 'power1.inOut' }, t);
+}));
+notaCal.forEach((d, i) => tl.fromTo(d, { clipPath: 'inset(-20% 102% -20% -4%)' }, { clipPath: 'inset(-20% -4% -20% -4%)', duration: .5 + d.textContent.length * .02, ease: 'power1.inOut' }, 2.2 + i * .15));
+const nascita = AB.nascita(r, null);
+tl.from('#palco', { clipPath: 'inset(0 0 0 100%)', duration: 1.1, ease: 'expo.inOut' }, 0)
+  .add(() => nascita.play(0), .5)
+  .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .2)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.0, stagger: .08 }, .35)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .08 }, .7)
+  .from('.chip', { x: -20, autoAlpha: 0, duration: .7, stagger: .07, ease: 'back.out(1.8)' }, 1.0)
+  .from('#dida', { autoAlpha: 0, duration: .6 }, 1.2)
+  .from(tavolozze, { y: 60, rotation: (i) => [8, -6, 10][i], autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)', stagger: .1 }, 1.6)
+  .from(seqEl, { y: 20, autoAlpha: 0, duration: .7, stagger: .06 }, 1.9)
+  .from('#sequenza small', { autoAlpha: 0, duration: .5, stagger: .06 }, 2.1);
+
+/* in stagione, la pagina si apre con la pelle del giorno */
+const oggi = new Date(), m = oggi.getMonth() + 1, g = oggi.getDate();
+const diStagione = (m === 10 && g >= 15) || (m === 11 && g === 1) ? 1 : (m === 12 || (m === 1 && g <= 6)) ? 2 : 0;
+if (diStagione) tl.add(() => pelle(diStagione), 1.9);
+
+return { fermo() { nascita.progress(1); }, ridotto() { nascita.progress(1); if (diStagione) pelle(diStagione, true); } };
+});
+</script>
+</body>
+</html>
