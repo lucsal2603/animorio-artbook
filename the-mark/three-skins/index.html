@@ -24,8 +24,8 @@
 .chip[aria-pressed='true'] i { background: var(--tungsteno); border-color: var(--tungsteno-ombra); transform: rotate(135deg) scale(1.1); }
 @media (hover: hover) { .chip:hover { border-color: var(--inchiostro); } }
 .calendario { left: 0; top: 662px; width: 794px; height: 150px; }
-.tavolozze { left: 40px; top: 826px; width: 714px; height: 140px; }
-.sequenza { left: 40px; top: 972px; width: 714px; height: 92px; }
+.tavolozze { left: 40px; top: 796px; width: 714px; height: 140px; }
+.sequenza { left: 40px; top: 940px; width: 714px; height: 92px; }
 .sequenza svg { position: absolute; top: 0; width: 100px; height: 74px; }
 .sequenza small { position: absolute; top: 78px; font-size: 7.6px; font-weight: 600; color: #4a4640; }
 .tavolozza { position: absolute; top: 0; width: 220px; padding: 12px 12px 10px; }
@@ -69,6 +69,7 @@
 <script src="../../comune/js/gsap.min.js"></script>
 <script src="../../comune/js/rough.js"></script>
 <script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
 <script src="../../comune/artbook.js"></script>
 <script>
 /* ---- valori da cambiare ---- */
@@ -244,8 +245,8 @@ const sopra = AB.foglio('sopra', true);
 sopra.nota(560, 40, 'seven shapes, three colours', 'pennarello', 3, 2.0, 19, '#ffb27a');
 sopra.nota(40, 616, 'the chips are the site\'s filters:<br>the diamond fills and turns', 'penna', -1.5, 2.2, 17);
 sopra.freccia([[150, 612], [140, 590], [118, 578]], { ...penne.biro, strokeWidth: .8 }, 2.3);
-sopra.nota(560, 800, 'tap a palette to wear it', 'penna', 1.5, 2.6, 16);
-sopra.nota(40, 948, 'into Halloween, frame by frame', 'pennarello', -1.5, 2.7, 18);
+sopra.nota(300, 772, 'tap a palette to wear it', 'penna', 1.5, 2.6, 16);
+sopra.nota(40, 914, 'into Halloween, frame by frame', 'pennarello', -1.5, 2.7, 18);
 
 /* ---- la sequenza: da tutti i giorni a Halloween, coi tempi della pagina ---- */
 const misto = (a, b, p) => gsap.utils.interpolate(a, b, p);

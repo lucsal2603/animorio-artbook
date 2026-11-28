@@ -1,18 +1,21 @@
 /* Animorio, the artbook: il libro.
-   Tutte le pagine stanno in un documento solo, ognuna su un foglio (un iframe isolato, così le animazioni non si
-   toccano). Il foglio gira sul dorso a sinistra, in 3D, con la piega, l'ombra sul foglio sotto e la luce che scorre;
-   la copertina si apre come un libro rigido e dietro ha il risguardo. Il libro sta sempre tutto nello schermo e si
-   ingrandisce (rotellina, pizzico, doppio clic, + e -); si sfoglia con le frecce, i tasti o il dito.
-   I gesti fatti dentro una pagina arrivano qui da artbook.js con postMessage. */
+   Aperto, mostra due pagine, come un libro vero: ogni foglio ha un davanti (la pagina destra) e un dietro (la
+   pagina sinistra della doppia dopo) e gira sulla piega, in 3D, con la curva, la luce e l'ombra sulle pagine sotto.
+   Chiuso, si vede solo la copertina, al centro; aprendola il libro scivola al suo posto e dietro c'è il risguardo.
+   Si gira coi tasti, le frecce, un clic sull'angolo, oppure prendendo la pagina e trascinandola: il foglio segue
+   il dito, e lasciato a metà finisce di girare o torna giù. Il libro sta tutto nello schermo e si ingrandisce
+   (rotellina, pizzico, doppio clic, + e -). Ogni pagina è un iframe isolato (artbook.js), che manda qui i suoi gesti. */
 (function () {
   /* ---- valori da cambiare ---- */
-  const GIRO = 1.15;           /* secondi per girare un foglio */
+  const GIRO = 1.2;            /* secondi per girare un foglio */
   const APERTURA = 1.6;        /* secondi per aprire la copertina */
   const ZOOM_MASSIMO = 5;
-  const SPESSORE = 1.7;        /* px di bordo per ogni foglio della pila */
+  const SPESSORE = 2.6;        /* px di bordo per ogni foglio della pila */
+  const ANGOLO = 46;           /* px della striscia sul bordo che solleva l'angolo */
 
   const RADICE = new URL('../', document.currentScript.src).href;
-  const P = window.ARTBOOK_PAGINE;
+  const P = window.ARTBOOK_PAGINE, F = window.ARTBOOK_FOGLI;
+  const LARGO = 1588, ALTO = 1104, PAG = 794, CHIUSO = -397;
   const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOVER = matchMedia('(hover: hover)').matches;
   const $ = (s, d = document) => d.querySelector(s);
@@ -20,142 +23,173 @@
 
   const scena = $('.scena');
   const libro = $('#libro');
-  const pilaSx = div('pila pila--sx', libro), pilaDx = div('pila pila--dx', libro);
+  const sposta = div('sposta', libro);
+  const pilaSx = div('pila pila--sx', sposta), pilaDx = div('pila pila--dx', sposta);
 
-  /* ---- i fogli ---- */
-  const fogli = P.map(([p, nome, colore], i) => {
-    const f = div('foglio', libro); f.dataset.i = i;
-    const fronte = div('faccia fronte', f); fronte.style.background = colore;
-    const retro = div('faccia retro' + (i === 0 ? ' retro--risguardo' : ''), f);
-    if (i === 0) fronte.appendChild($('#copertina'));
-    const ombraSotto = div('ombra-sotto', fronte);
-    const piega = div('piega', fronte);
-    const luceRetro = div('piega piega--retro', retro);
-    return { i, f, fronte, retro, ombraSotto, piega, luceRetro, iframe: null, pronta: false, coda: null, entrata: false };
+  /* ---- i fogli e le loro facce ---- */
+  const faccia = (padre, cls, contenuto, lato) => {
+    const el = div('faccia ' + cls, padre);
+    const x = { el, contenuto, lato, iframe: null, pronta: false, coda: null, entrata: false };
+    if (contenuto === 0) el.appendChild($('#copertina'));
+    else if (contenuto === 'risguardo') el.classList.add('risguardo');
+    else el.style.background = P[contenuto][2];
+    x.ombra = div('ombra-sotto ombra-sotto--' + lato, el);
+    x.piega = div('piega piega--' + lato, el);
+    return x;
+  };
+  const fogli = F.map((d, k) => {
+    const f = div('foglio', sposta); f.dataset.k = k;
+    return { k, f, fronte: faccia(f, 'fronte', d.fronte, 'dx'), retro: faccia(f, 'retro', d.retro, 'sx'), angolo: 0 };
   });
+  const gola = div('gola', sposta);
+  const angoloDx = div('angolo angolo--dx', sposta), angoloSx = div('angolo angolo--sx', sposta);
 
-  function carica(i) {
-    const x = fogli[i];
-    if (!x || i === 0 || x.iframe) return;
+  function carica(x) {
+    if (!x || typeof x.contenuto !== 'number' || x.contenuto === 0 || x.iframe) return;
     const fr = document.createElement('iframe');
-    fr.src = RADICE + P[i][0] + '?libro';
-    fr.title = P[i][1];
+    fr.src = RADICE + P[x.contenuto][0] + '?libro';
+    fr.title = P[x.contenuto][1];
     fr.setAttribute('scrolling', 'no');
-    fr.style.background = P[i][2];
-    x.fronte.insertBefore(fr, x.ombraSotto);
+    fr.style.background = P[x.contenuto][2];
+    x.el.insertBefore(fr, x.ombra);
     x.iframe = fr; x.pronta = false;
   }
-  function scarica(i) {
-    const x = fogli[i];
-    if (!x || !x.iframe) return;
-    x.iframe.remove(); x.iframe = null; x.pronta = false; x.coda = null; x.entrata = false;
+  function scarica(x) { if (!x || !x.iframe) return; x.iframe.remove(); x.iframe = null; x.pronta = false; x.coda = null; x.entrata = false; }
+  function comanda(x, comando) {
+    if (!x || typeof x.contenuto !== 'number' || x.contenuto === 0) return;
+    if (x.entrata) return; x.entrata = true;
+    if (x.pronta) x.iframe.contentWindow.postMessage({ artbook: true, comando }, '*'); else x.coda = comando;
   }
-  function comanda(i, comando) {
-    const x = fogli[i];
-    if (!x || i === 0) return;
-    if (comando === 'entra' || comando === 'fine') { if (x.entrata) return; x.entrata = true; }
-    if (x.pronta) x.iframe.contentWindow.postMessage({ artbook: true, comando }, '*');
-    else x.coda = comando;
-  }
+  const facce = () => fogli.flatMap((f) => [f.fronte, f.retro]);
 
-  /* ---- dove siamo ---- */
+  /* ---- dove siamo: g = fogli già girati ---- */
   const ancore = P.map(([p]) => window.ARTBOOK_ANCORA(p));
-  let cur = Math.max(0, ancore.indexOf(location.hash.slice(1)));
+  const daAncora = () => { const p = ancore.indexOf(location.hash.slice(1)); if (p < 1) return 0; const d = window.ARTBOOK_DOPPIA(p); return d ? d.giri : 0; };
+  let g = daAncora();
   let girando = false;
-  function mostra() {
-    fogli.forEach((x, i) => {
-      gsap.set(x.f, { rotationY: 0, opacity: 1, skewY: 0 });
-      x.f.style.visibility = i === cur ? 'visible' : 'hidden';
-      x.f.style.zIndex = i === cur ? 2 : 1;
+  const MAXG = F.length - 1;
+  const sinistra = (n = g) => (n > 0 ? fogli[n - 1].retro : null);
+  const destra = (n = g) => fogli[n] ? fogli[n].fronte : null;
+
+  /* chi si vede: i fogli vicini; il resto è nascosto e scaricato */
+  function sistema() {
+    fogli.forEach((x, k) => {
+      const vicino = k >= g - 2 && k <= g + 1;
+      x.f.style.visibility = vicino ? 'visible' : 'hidden';
+      x.f.style.zIndex = k < g ? 10 + k : 100 - k;
+      x.angolo = k < g ? -180 : 0;
+      posa(x, x.angolo);
+      [x.fronte, x.retro].forEach((y) => { if (vicino) carica(y); else scarica(y); });
     });
-    for (let i = 1; i < P.length; i++) { if (Math.abs(i - cur) <= 1) carica(i); else if (Math.abs(i - cur) > 2) scarica(i); }
-  }
-  function aggiorna() {
-    history.replaceState(null, '', cur ? '#' + ancore[cur] : location.pathname + location.search);
-    $('#nome').innerHTML = cur ? `<b>The mark</b> &middot; ${P[cur][1]}` : P[cur][1];
-    $('[data-vai="-1"]').setAttribute('aria-disabled', String(cur === 0));
-    $('[data-vai="1"]').setAttribute('aria-disabled', String(cur === P.length - 1));
-    document.title = cur ? `${P[cur][1]} · Animorio, the artbook` : 'Animorio, the artbook';
-    /* la pila: a destra i fogli che restano, a sinistra quelli già girati (la copertina non conta) */
-    gsap.to(pilaDx, { width: cur === 0 ? 0 : (P.length - 1 - cur) * SPESSORE + 2, duration: .5, ease: 'power2.out' });
-    gsap.to(pilaSx, { width: cur <= 1 ? (cur === 1 ? 3 : 0) : (cur - 1) * SPESSORE + 3, duration: .5, ease: 'power2.out' });
-    gsap.to('#apri', { autoAlpha: cur === 0 ? 1 : 0, y: cur === 0 ? 0 : 20, duration: .4 });
-    copertinaViva(cur === 0);
+    gsap.set(sposta, { x: g === 0 ? CHIUSO : 0 });
   }
 
-  /* ---- girare ---- */
-  /* oltre i 90 gradi si vede il rovescio: lo decidiamo noi, Chrome non sempre nasconde il davanti (le ombre delle immagini) */
-  const lati = (x) => () => { const dietro = gsap.getProperty(x.f, 'rotationY') < -90; x.fronte.style.visibility = dietro ? 'hidden' : ''; x.retro.style.visibility = dietro ? 'visible' : 'hidden'; };
-  const rimetti = (x) => { x.fronte.style.visibility = ''; x.retro.style.visibility = 'hidden'; };
-  fogli.forEach(rimetti);
-  function avanti() {
-    if (cur >= P.length - 1 || girando) return;
-    const a = fogli[cur], b = fogli[cur + 1];
+  /* ---- la posa di un foglio a un angolo: rotazione, piega, luce, ombre, quale lato si vede ---- */
+  function posa(x, a, piega = 0) {
+    x.angolo = a;
+    const s = Math.sin(-a * Math.PI / 180), dietro = a < -90;
+    gsap.set(x.f, { rotationY: a, skewY: piega * s, transformOrigin: '0% 50%' });
+    /* quale lato si vede lo decidiamo noi: Chrome non nasconde sempre il lato girato */
+    x.fronte.el.style.visibility = dietro ? 'hidden' : '';
+    x.retro.el.style.visibility = dietro ? '' : 'hidden';
+    x.fronte.piega.style.opacity = dietro ? 0 : (s * .95).toFixed(3);
+    x.retro.piega.style.opacity = dietro ? (s * .85).toFixed(3) : 0;
+    /* le ombre sulle pagine che il foglio copre o scopre */
+    const sotto = fogli[x.k + 1], prima = fogli[x.k - 1];
+    if (sotto) sotto.fronte.ombra.style.opacity = dietro ? 0 : (s * .7).toFixed(3);
+    if (prima) prima.retro.ombra.style.opacity = dietro ? (s * .7).toFixed(3) : 0;
+    /* la copertina apre il libro: scivola dal centro al suo posto */
+    if (x.k === 0) gsap.set(sposta, { x: CHIUSO * (1 + a / 180) });
+  }
+
+  /* ---- girare un foglio (anche da metà, quando lo si lascia) ---- */
+  const corsaFoglio = { a: 0 };
+  function gira(verso, opz = {}) {
+    if (girando && !opz.daMano) return;
+    const k = verso > 0 ? g : g - 1;
+    if ((verso > 0 && g >= MAXG) || (verso < 0 && g <= 0)) return;
+    const x = fogli[k];
     girando = true; scena.classList.add('gira');
-    carica(cur + 1); carica(cur + 2);
-    b.f.style.visibility = 'visible'; b.f.style.zIndex = 2; a.f.style.zIndex = 3;
-    const copertina = cur === 0;
-    const d = RIDOTTO ? .01 : copertina ? APERTURA : GIRO;
-    if (copertina) gsap.to('#apri', { autoAlpha: 0, y: 20, duration: .3 });
-    if (RIDOTTO) { a.f.style.visibility = 'hidden'; finisci(1); return; }
-    gsap.timeline({ onUpdate: lati(a), onComplete: () => { a.f.style.visibility = 'hidden'; gsap.set(a.f, { rotationY: 0, opacity: 1, skewY: 0 }); rimetti(a); a.f.style.zIndex = 1; finisci(1); } })
-      /* la copertina rigida si apre piano e senza piegarsi; un foglio si piega un po' mentre gira */
-      .to(a.f, { rotationY: -180, duration: d, ease: copertina ? 'power3.inOut' : 'power2.inOut' }, 0)
-      .fromTo(a.f, { skewY: 0 }, { keyframes: [{ skewY: copertina ? 0 : -2.2, duration: d * .5, ease: 'sine.out' }, { skewY: 0, duration: d * .5, ease: 'sine.in' }] }, 0)
-      .fromTo(a.piega, { opacity: 0, backgroundPosition: '100% 0' }, { keyframes: [{ opacity: .9, duration: d * .5 }, { opacity: 0, duration: d * .5 }], backgroundPosition: '0% 0', duration: d, ease: 'sine.inOut' }, 0)
-      .fromTo(a.luceRetro, { opacity: .8 }, { opacity: 0, duration: d * .5, ease: 'power1.out' }, d * .5)
-      .fromTo(b.ombraSotto, { opacity: .7 }, { opacity: 0, duration: d * .9, ease: 'power2.in' }, 0)
-      /* girato del tutto, il foglio si posa a sinistra e sparisce nella pila */
-      .to(a.f, { opacity: 0, duration: d * .22, ease: 'power1.in' }, d * .78)
-      .add(() => comanda(cur + 1, 'entra'), d * (copertina ? .45 : .3));
+    preparaGiro(k, verso);
+    const da = opz.da ?? (verso > 0 ? 0 : -180), a = verso > 0 ? -180 : 0;
+    const copertina = k === 0;
+    const pieno = RIDOTTO ? .01 : copertina ? APERTURA : GIRO;
+    const d = Math.max(.25, pieno * Math.abs(a - da) / 180);
+    const piega = copertina ? 0 : (opz.piega ?? (verso > 0 ? -2.2 : 2.2));
+    corsaFoglio.a = da;
+    gsap.killTweensOf(corsaFoglio);
+    let mandato = false;
+    gsap.to(corsaFoglio, { a, duration: d, ease: opz.daMano ? 'power2.out' : copertina ? 'power3.inOut' : 'power2.inOut',
+      onUpdate: () => {
+        posa(x, corsaFoglio.a, piega);
+        if (!mandato && verso > 0 && corsaFoglio.a < -55) { mandato = true; entraDoppia(g + 1); }
+      },
+      onComplete: () => finisci(verso) });
+    if (verso < 0) entraDoppia(g - 1, 'fine');
   }
-  function indietro() {
-    if (cur <= 0 || girando) return;
-    const a = fogli[cur - 1], b = fogli[cur];
-    girando = true; scena.classList.add('gira');
-    carica(cur - 1);
-    comanda(cur - 1, 'fine');
-    a.f.style.visibility = 'visible'; a.f.style.zIndex = 3; b.f.style.zIndex = 2;
-    const copertina = cur === 1;
-    const d = RIDOTTO ? .01 : copertina ? APERTURA * .85 : GIRO;
-    if (RIDOTTO) { b.f.style.visibility = 'hidden'; finisci(-1); return; }
-    gsap.set(a.f, { rotationY: -180, opacity: 0, skewY: 0 }); lati(a)();
-    gsap.timeline({ onUpdate: lati(a), onComplete: () => { rimetti(a); b.f.style.visibility = 'hidden'; b.f.style.zIndex = 1; finisci(-1); } })
-      .to(a.f, { opacity: 1, duration: d * .2, ease: 'power1.out' }, 0)
-      .to(a.f, { rotationY: 0, duration: d, ease: copertina ? 'power3.inOut' : 'power2.inOut' }, 0)
-      .fromTo(a.f, { skewY: 0 }, { keyframes: [{ skewY: copertina ? 0 : 2.2, duration: d * .5, ease: 'sine.out' }, { skewY: 0, duration: d * .5, ease: 'sine.in' }] }, 0)
-      .fromTo(a.luceRetro, { opacity: 0 }, { opacity: .8, duration: d * .5, ease: 'power1.in' }, 0)
-      .fromTo(a.piega, { opacity: 0, backgroundPosition: '0% 0' }, { keyframes: [{ opacity: .9, duration: d * .5 }, { opacity: 0, duration: d * .5 }], backgroundPosition: '100% 0', duration: d, ease: 'sine.inOut' }, 0)
-      .fromTo(b.ombraSotto, { opacity: 0 }, { opacity: .7, duration: d, ease: 'power2.in' }, 0);
+  function preparaGiro(k, verso) {
+    const x = fogli[k];
+    x.f.style.zIndex = 200;
+    /* le pagine che si scoprono */
+    const altre = verso > 0 ? [fogli[k + 1]] : [fogli[k - 1]];
+    altre.forEach((y) => { if (y) { y.f.style.visibility = 'visible'; carica(y.fronte); carica(y.retro); } });
+    x.f.style.visibility = 'visible';
+    gsap.to('#apri', { autoAlpha: 0, y: 20, duration: .3 });
+    gsap.to(gola, { opacity: 1, duration: .4 });
   }
-  function finisci(passo) {
-    cur += passo; girando = false; scena.classList.remove('gira');
-    fogli.forEach((x) => gsap.set(x.ombraSotto, { opacity: 0 }));
-    mostra(); aggiorna();
-    if (cur > 0) comanda(cur, 'entra');
+  function entraDoppia(n, comando = 'entra') { comanda(sinistra(n), comando); comanda(destra(n), comando); }
+  function finisci(verso) {
+    g += verso; girando = false; scena.classList.remove('gira');
+    sistema(); aggiorna();
+    entraDoppia(g);
   }
-  function vai(passo) { if (passo > 0) for (let k = 0; k < passo; k++) setTimeout(avanti, k * (GIRO * 1000 + 60)); else for (let k = 0; k < -passo; k++) setTimeout(indietro, k * (GIRO * 1000 + 60)); }
-  /* più fogli insieme: si gira uno dopo l'altro, svelti */
-  function vaiA(i) {
-    if (i === cur || girando) return;
-    const passo = i > cur ? 1 : -1; let resta = Math.abs(i - cur);
-    const uno = () => { if (!resta) return; resta--; (passo > 0 ? avanti : indietro)(); const t = setInterval(() => { if (!girando) { clearInterval(t); uno(); } }, 40); };
-    uno();
+  /* torna giù: il foglio lasciato prima di metà */
+  function ricadi(k, verso, da) {
+    const x = fogli[k];
+    const a = verso > 0 ? 0 : -180;
+    gsap.to(corsaFoglio, { a, duration: .45, ease: 'back.out(1.2)', onStart: () => { corsaFoglio.a = da; },
+      onUpdate: () => posa(x, corsaFoglio.a, verso > 0 ? -1.4 : 1.4),
+      onComplete: () => { girando = false; scena.classList.remove('gira'); sistema(); aggiorna(); } });
+  }
+
+  function aggiorna() {
+    const sx = sinistra(), dx = destra();
+    const nomi = [sx && typeof sx.contenuto === 'number' ? P[sx.contenuto][1] : null, dx && typeof dx.contenuto === 'number' && dx.contenuto > 0 ? P[dx.contenuto][1] : null].filter(Boolean);
+    $('#nome').innerHTML = g === 0 ? 'Cover' : `<b>The mark</b> &middot; ${nomi.join(' &middot; ')}`;
+    $('[data-vai="-1"]').setAttribute('aria-disabled', String(g === 0));
+    $('[data-vai="1"]').setAttribute('aria-disabled', String(g >= MAXG));
+    const qui = dx && typeof dx.contenuto === 'number' && dx.contenuto > 0 ? dx.contenuto : sx && typeof sx.contenuto === 'number' ? sx.contenuto : 0;
+    history.replaceState(null, '', qui ? '#' + ancore[qui] : location.pathname + location.search);
+    document.title = qui ? `${nomi.join(', ')} · Animorio, the artbook` : 'Animorio, the artbook';
+    /* la pila: a destra i fogli che restano, a sinistra quelli girati */
+    gsap.to(pilaDx, { width: (F.length - g) * SPESSORE + 2, duration: .5, ease: 'power2.out' });
+    gsap.to(pilaSx, { width: g === 0 ? 0 : g * SPESSORE + 2, duration: .5, ease: 'power2.out' });
+    gsap.to(gola, { opacity: g === 0 ? 0 : 1, duration: .4 });
+    gsap.to('#apri', { autoAlpha: g === 0 ? 1 : 0, y: g === 0 ? 0 : 20, duration: .4 });
+    angoloDx.style.display = g < MAXG ? '' : 'none';
+    angoloSx.style.display = g > 0 ? '' : 'none';
+    copertinaViva(g === 0);
+  }
+
+  /* più fogli: si girano uno dopo l'altro */
+  function vaiA(n) {
+    n = gsap.utils.clamp(0, MAXG, n);
+    const passo = () => { if (g === n) return; gira(n > g ? 1 : -1); const t = setInterval(() => { if (!girando) { clearInterval(t); passo(); } }, 40); };
+    passo();
   }
 
   /* ---- il libro nello schermo, e lo zoom ---- */
   const vista = { s0: 1, z: 1, x: 0, y: 0 };
-  const LARGO = 794, ALTO = 1104;
   const fit = () => {
     const W = innerWidth, H = innerHeight;
-    const s = Math.min((W - 40) / LARGO, (H - 24) / ALTO);
-    return LARGO * s + 2 * 190 > W ? Math.min((W - 40) / LARGO, (H - 120) / ALTO) : s;
+    const s = Math.min((W - 48) / LARGO, (H - 24) / ALTO);
+    return LARGO * s + 2 * 190 > W ? Math.min((W - 48) / LARGO, (H - 116) / ALTO) : s;
   };
   const S = () => vista.s0 * vista.z;
   function applica() { libro.style.transform = `translate(${vista.x}px, ${vista.y}px) scale(${S()})`; scena.classList.toggle('zoom', vista.z > 1.01); }
   function limita() {
     const w = LARGO * S(), h = ALTO * S(), W = innerWidth, H = innerHeight, M = 16;
-    const libero = LARGO * vista.s0 + 2 * 190 > W ? 96 : 0;
+    const libero = LARGO * vista.s0 + 2 * 190 > W ? 92 : 0;
     vista.x = w <= W ? (W - w) / 2 : gsap.utils.clamp(W - w - M, M, vista.x);
     vista.y = h <= H - libero ? (H - libero - h) / 2 + 6 : gsap.utils.clamp(H - h - M - libero, M, vista.y);
   }
@@ -167,7 +201,7 @@
   }
   function zoomA(nz, px, py) {
     nz = gsap.utils.clamp(1, ZOOM_MASSIMO, nz);
-    const prima = S(); const dopo = vista.s0 * nz;
+    const prima = S(), dopo = vista.s0 * nz;
     vista.x = px - (px - vista.x) * dopo / prima; vista.y = py - (py - vista.y) * dopo / prima; vista.z = nz;
     limita(); applica();
   }
@@ -178,16 +212,20 @@
   }
   vista.s0 = fit(); limita(); applica();
   addEventListener('resize', misura);
+  /* dal libro allo schermo e ritorno */
+  const spostaX = () => gsap.getProperty(sposta, 'x');
+  const aSchermo = (bx, by) => ({ x: vista.x + (spostaX() + bx) * S(), y: vista.y + by * S() });
+  const daSchermo = (x, y) => ({ x: (x - vista.x) / S() - spostaX(), y: (y - vista.y) / S() });
 
   /* ---- i gesti: quelli fatti qui e quelli che arrivano dalle pagine passano dagli stessi punti ---- */
-  const dita = new Map(); let pizzico = null, partenza = null, ultimoTocco = 0, trascinando = false;
-  function giu(id, x, y, tipo, libero, tasto) {
+  const dita = new Map(); let pizzico = null, partenza = null, ultimoTocco = 0, trascinando = false, mano = null;
+  function giu(id, x, y, tipo, libero, tasto, zona) {
     dita.set(id, { x, y });
     if (dita.size === 2) {
       const [a, b] = [...dita.values()];
       pizzico = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: vista.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
-      partenza = null; trascinando = true;
-    } else if (dita.size === 1 && libero) partenza = { x, y, vx: vista.x, vy: vista.y, t: performance.now(), tipo, tasto };
+      partenza = null; trascinando = true; if (mano) lasciaFoglio(x, 0);
+    } else if (dita.size === 1 && (libero || zona)) partenza = { x, y, vx: vista.x, vy: vista.y, t: performance.now(), tipo, tasto, zona, storia: [[x, performance.now()]] };
   }
   function muovi(id, x, y) {
     if (!dita.has(id)) return;
@@ -197,72 +235,135 @@
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       vista.x += mx - pizzico.mx; vista.y += my - pizzico.my; pizzico.mx = mx; pizzico.my = my;
       zoomA(pizzico.z * Math.hypot(a.x - b.x, a.y - b.y) / pizzico.d, mx, my);
-    } else if (partenza && vista.z > 1.01) {
-      const dx = x - partenza.x, dy = y - partenza.y;
+      return;
+    }
+    if (!partenza) return;
+    partenza.storia.push([x, performance.now()]); if (partenza.storia.length > 6) partenza.storia.shift();
+    const dx = x - partenza.x, dy = y - partenza.y;
+    if (mano) return trascinaFoglio(x, y);
+    if (vista.z > 1.01 && !partenza.zona) {
       if (!trascinando && Math.hypot(dx, dy) > 5) { trascinando = true; scena.classList.add('trascina'); }
       if (trascinando) { vista.x = partenza.vx + dx; vista.y = partenza.vy + dy; limita(); applica(); }
+      return;
+    }
+    /* prendere la pagina: un tratto in orizzontale, verso la piega */
+    if (!trascinando && !girando && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      const b = daSchermo(partenza.x, partenza.y);
+      if (b.x > PAG && dx < 0 && g < MAXG) prendiFoglio(g, 1, partenza.x, partenza.y);
+      else if (b.x < PAG && dx > 0 && g > 0) prendiFoglio(g - 1, -1, partenza.x, partenza.y);
+      if (mano) { trascinando = true; trascinaFoglio(x, y); }
     }
   }
   function su(id, x, y) {
     if (!dita.has(id)) return;
     dita.delete(id);
     if (dita.size < 2) pizzico = null;
-    if (dita.size === 0) {
-      if (!trascinando && partenza && partenza.tipo === 'touch') {
-        const dx = x - partenza.x, dy = y - partenza.y;
-        /* col dito: strisciare gira il foglio, due tocchi ingrandiscono */
-        if (vista.z <= 1.01 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3 && performance.now() - partenza.t < 800) (dx < 0 ? avanti : indietro)();
-        else if (Math.hypot(dx, dy) < 10 && !partenza.tasto) {
-          const ora = performance.now();
-          if (ora - ultimoTocco < 320) { zoomAnimato(vista.z > 1.3 ? 1 : 2.6, x, y); ultimoTocco = 0; } else ultimoTocco = ora;
-        }
+    if (dita.size > 0) return;
+    if (mano) { const st = partenza ? partenza.storia : [[x, performance.now()]]; const [x0, t0] = st[0]; const v = (x - x0) / Math.max(1, performance.now() - t0); lasciaFoglio(x, v); }
+    else if (!trascinando && partenza) {
+      const dx = x - partenza.x, dy = y - partenza.y;
+      if (partenza.zona && Math.hypot(dx, dy) < 8) gira(partenza.zona === 'dx' ? 1 : -1);
+      else if (partenza.tipo === 'touch' && Math.hypot(dx, dy) < 10 && !partenza.tasto) {
+        const ora = performance.now();
+        if (ora - ultimoTocco < 320) { zoomAnimato(vista.z > 1.3 ? 1 : 2.6, x, y); ultimoTocco = 0; } else ultimoTocco = ora;
       }
-      trascinando = false; partenza = null; scena.classList.remove('trascina');
     }
+    trascinando = false; partenza = null; scena.classList.remove('trascina');
   }
+
+  /* ---- il foglio in mano ---- */
+  function prendiFoglio(k, verso, x0, y0) {
+    const x = fogli[k];
+    girando = true; scena.classList.add('gira', 'trascina');
+    gsap.killTweensOf(corsaFoglio); gsap.killTweensOf(x.f);
+    preparaGiro(k, verso);
+    /* tornando indietro, le pagine che si scoprono sono già finite */
+    if (verso < 0) entraDoppia(g - 1, 'fine');
+    /* il bordo del foglio segue il dito, alla distanza a cui lo si è preso */
+    const spina = aSchermo(PAG, 0).x, largo = PAG * S();
+    const bordo = spina + Math.cos(x.angolo * Math.PI / 180) * largo;
+    const alto = aSchermo(0, ALTO / 2).y, mezzo = ALTO * S() / 2;
+    mano = { k, verso, scarto: bordo - x0, spina, largo, piega: gsap.utils.clamp(-1, 1, (y0 - alto) / mezzo) * (verso > 0 ? -4 : 4), mandato: false };
+  }
+  function trascinaFoglio(x) {
+    const m = mano, f = fogli[m.k];
+    const c = gsap.utils.clamp(-1, 1, (x + m.scarto - m.spina) / m.largo);
+    const a = -Math.acos(c) * 180 / Math.PI;
+    posa(f, a, m.piega);
+    if (m.verso > 0 && !m.mandato && a < -70) { m.mandato = true; entraDoppia(g + 1); }
+  }
+  function lasciaFoglio(x, v) {
+    const m = mano; mano = null; scena.classList.remove('trascina');
+    const a = fogli[m.k].angolo;
+    const va = m.verso > 0 ? (a < -90 || v < -.45) : (a > -90 || v > .45);
+    if (va) gira(m.verso, { da: a, daMano: true, piega: m.piega });
+    else ricadi(m.k, m.verso, a);
+  }
+
   function rotella(x, y, dy, dm, ctrl) { gsap.killTweensOf(corsa); zoomA(vista.z * Math.exp(-dy * (dm === 1 ? 16 : 1) * (ctrl ? 0.012 : 0.0022)), x, y); }
   function tasto(k) {
-    if (k === 'ArrowRight' || k === 'PageDown') return avanti();
-    if (k === 'ArrowLeft' || k === 'PageUp') return indietro();
+    if (k === 'ArrowRight' || k === 'PageDown') return gira(1);
+    if (k === 'ArrowLeft' || k === 'PageUp') return gira(-1);
     const t = { '+': 'piu', '=': 'piu', '-': 'meno', '_': 'meno', '0': 'intera' }[k];
     if (t) comando(t);
   }
   const comando = (t) => zoomAnimato(t === 'intera' ? 1 : vista.z * (t === 'piu' ? 1.6 : 1 / 1.6));
 
-  const liberoQui = (t) => !t.closest('.barra, .apri, #copertina');
-  scena.addEventListener('pointerdown', (e) => giu('q' + e.pointerId, e.clientX, e.clientY, e.pointerType, liberoQui(e.target), !!e.target.closest('#copertina')));
+  /* i gesti fatti sul libro (copertina, angoli, bordi) */
+  scena.addEventListener('pointerdown', (e) => {
+    /* gli angoli e la copertina: un tocco gira, un trascinamento prende il foglio */
+    const zona = e.target.closest('.angolo--dx, #copertina') ? 'dx' : e.target.closest('.angolo--sx') ? 'sx' : null;
+    giu('q' + e.pointerId, e.clientX, e.clientY, e.pointerType, true, !!zona, zona);
+  });
   addEventListener('pointermove', (e) => muovi('q' + e.pointerId, e.clientX, e.clientY));
   addEventListener('pointerup', (e) => su('q' + e.pointerId, e.clientX, e.clientY));
   addEventListener('pointercancel', (e) => su('q' + e.pointerId, e.clientX, e.clientY));
   scena.addEventListener('wheel', (e) => { e.preventDefault(); rotella(e.clientX, e.clientY, e.deltaY, e.deltaMode, e.ctrlKey); }, { passive: false });
-  scena.addEventListener('dblclick', (e) => { if (e.target.closest('#copertina')) return; zoomAnimato(vista.z > 1.3 ? 1 : 2.6, e.clientX, e.clientY); });
+  scena.addEventListener('dblclick', (e) => { if (e.target.closest('#copertina, .angolo')) return; zoomAnimato(vista.z > 1.3 ? 1 : 2.6, e.clientX, e.clientY); });
   addEventListener('keydown', (e) => { if (['ArrowRight', 'ArrowLeft', 'PageUp', 'PageDown', '+', '=', '-', '_', '0'].includes(e.key)) { e.preventDefault(); tasto(e.key); } });
 
-  /* dalle pagine: le coordinate sono del foglio, qui diventano dello schermo */
+  /* l'angolo si solleva quando ci si passa sopra: si può prendere */
+  const sbircia = (verso, su) => {
+    if (girando || mano || RIDOTTO) return;
+    const k = verso > 0 ? g : g - 1; const x = fogli[k]; if (!x) return;
+    const a = su ? (verso > 0 ? -13 : -167) : (verso > 0 ? 0 : -180);
+    gsap.to(corsaFoglio, { a, duration: su ? .5 : .4, ease: su ? 'back.out(2)' : 'power2.out', onStart: () => { corsaFoglio.a = x.angolo; x.f.style.zIndex = su ? 200 : x.f.style.zIndex; },
+      onUpdate: () => posa(x, corsaFoglio.a, verso > 0 ? -3 : 3), onComplete: () => { if (!su && !girando) sistema(); } });
+  };
+  if (HOVER) {
+    angoloDx.addEventListener('pointerenter', () => sbircia(1, true)); angoloDx.addEventListener('pointerleave', () => { if (!mano) sbircia(1, false); });
+    angoloSx.addEventListener('pointerenter', () => sbircia(-1, true)); angoloSx.addEventListener('pointerleave', () => { if (!mano) sbircia(-1, false); });
+  }
+
+  /* i gesti che arrivano dalle pagine: le coordinate sono della pagina; dopo il primo tocco si usano quelle dello
+     schermo, che non cambiano quando il foglio ruota */
+  const scarti = new Map();
   addEventListener('message', (e) => {
     const m = e.data; if (!m || !m.artbook) return;
-    const i = fogli.findIndex((x) => x.iframe && x.iframe.contentWindow === e.source);
-    if (i < 0) return;
-    const X = (x) => vista.x + x * S(), Y = (y) => vista.y + y * S();
+    const y = facce().find((x) => x.iframe && x.iframe.contentWindow === e.source);
+    if (!y) return;
+    const base = (px, py) => aSchermo((y.lato === 'dx' ? PAG : 0) + px, py);
+    const id = 'f' + m.id;
     switch (m.tipo) {
-      case 'pronta': fogli[i].pronta = true; if (fogli[i].coda) { const c = fogli[i].coda; fogli[i].coda = null; fogli[i].iframe.contentWindow.postMessage({ artbook: true, comando: c }, '*'); } break;
-      case 'vai': vaiA(gsap.utils.clamp(0, P.length - 1, cur + m.passo)); break;
+      case 'pronta': y.pronta = true; if (y.coda) { const c = y.coda; y.coda = null; y.iframe.contentWindow.postMessage({ artbook: true, comando: c }, '*'); } break;
+      case 'vai': { const d = window.ARTBOOK_DOPPIA(y.contenuto); if (d) vaiA(gsap.utils.clamp(0, MAXG, g + Math.sign(m.passo) * Math.ceil(Math.abs(m.passo) / 2))); break; }
+      case 'vaiA': { const d = window.ARTBOOK_DOPPIA(m.pagina); if (d) vaiA(d.giri); break; }
       case 'tasto': tasto(m.key); break;
-      case 'wheel': rotella(X(m.x), Y(m.y), m.dy, m.dm, m.ctrl); break;
-      case 'dblclick': zoomAnimato(vista.z > 1.3 ? 1 : 2.6, X(m.x), Y(m.y)); break;
-      case 'pointerdown': if (i === cur) giu('f' + m.id, X(m.x), Y(m.y), m.pt, m.libero, m.tasto); break;
-      case 'pointermove': muovi('f' + m.id, X(m.x), Y(m.y)); break;
-      case 'pointerup': case 'pointercancel': su('f' + m.id, X(m.x), Y(m.y)); break;
+      case 'wheel': { const p = base(m.x, m.y); rotella(p.x, p.y, m.dy, m.dm, m.ctrl); break; }
+      case 'dblclick': { const p = base(m.x, m.y); zoomAnimato(vista.z > 1.3 ? 1 : 2.6, p.x, p.y); break; }
+      case 'pointerdown': { const p = base(m.x, m.y); scarti.set(id, { x: p.x - m.sx, y: p.y - m.sy }); giu(id, p.x, p.y, m.pt, m.libero, m.tasto, null); break; }
+      case 'pointermove': { const s = scarti.get(id); if (s) muovi(id, m.sx + s.x, m.sy + s.y); break; }
+      case 'pointerup': case 'pointercancel': { const s = scarti.get(id); if (s) su(id, m.sx + s.x, m.sy + s.y); scarti.delete(id); break; }
     }
   });
 
   /* ---- i comandi intorno ---- */
   document.querySelector('.barra--zoom').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) comando(b.dataset.zoom); });
-  document.querySelector('.barra--nav').addEventListener('click', (e) => { const a = e.target.closest('[data-vai]'); if (!a) return; e.preventDefault(); (+a.dataset.vai > 0 ? avanti : indietro)(); });
-  $('#apri').addEventListener('click', avanti);
-  gsap.to('.aiuto', { autoAlpha: 0, duration: .8, delay: 6 });
+  document.querySelector('.barra--nav').addEventListener('click', (e) => { const a = e.target.closest('[data-vai]'); if (!a) return; e.preventDefault(); gira(+a.dataset.vai); });
+  $('#apri').addEventListener('click', () => gira(1));
+  gsap.to('.aiuto', { autoAlpha: 0, duration: .8, delay: 7 });
 
-  /* ---- la copertina: si piega verso il puntatore, un lucido la segue, un clic la apre ---- */
+  /* ---- la copertina: si piega verso il puntatore, un lucido la segue ---- */
   const cop = $('#copertina'), lucido = $('#lucido');
   let viva = false;
   function copertinaViva(si) { viva = si; if (!si) { gsap.to(cop, { rotationY: 0, rotationX: 0, duration: .4 }); gsap.to(lucido, { opacity: 0, duration: .3 }); } }
@@ -271,26 +372,28 @@
       if (!viva || girando) return;
       const r = cop.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      gsap.to(cop, { rotationY: (px - .5) * 8, rotationX: -(py - .5) * 6, duration: .6, ease: 'power3.out' });
+      gsap.to(cop, { rotationY: (px - .5) * 6, rotationX: -(py - .5) * 5, duration: .6, ease: 'power3.out' });
       lucido.style.setProperty('--lx', px * 100 + '%'); lucido.style.setProperty('--ly', py * 100 + '%');
       gsap.to(lucido, { opacity: .55, duration: .3 });
     });
     cop.addEventListener('pointerleave', () => { gsap.to(cop, { rotationY: 0, rotationX: 0, duration: .9, ease: 'elastic.out(1, .5)' }); gsap.to(lucido, { opacity: 0, duration: .4 }); });
   }
-  cop.addEventListener('click', () => { if (cur === 0) { gsap.to(cop, { rotationY: 0, rotationX: 0, duration: .25 }); avanti(); } });
+
+  /* l'indirizzo cambiato a mano (o un link a una pagina): il libro ci va sfogliando */
+  addEventListener('hashchange', () => { const n = daAncora(); if (n !== g && !girando) vaiA(n); });
 
   /* ---- si comincia ---- */
-  mostra(); aggiorna();
+  sistema(); aggiorna();
   const tl = gsap.timeline();
-  if (cur === 0 && !RIDOTTO) {
+  if (g === 0 && !RIDOTTO) {
     tl.from(libro, { autoAlpha: 0, duration: .5 }, 0)
       .from(cop, { y: 60, rotationX: 18, scale: .94, transformOrigin: '50% 100%', duration: 1.4, ease: 'expo.out' }, 0)
       .from('#apri', { y: 30, autoAlpha: 0, duration: .8, ease: 'back.out(1.6)' }, .7)
       .to('#riflesso', { backgroundPosition: '-30% 0', duration: 1.2, ease: 'power2.inOut' }, .9);
   } else {
     tl.from(libro, { autoAlpha: 0, y: 20, duration: .6, ease: 'power2.out' }, 0);
-    comanda(cur, 'entra');
+    entraDoppia(g);
   }
   requestAnimationFrame(() => { window.pronta = true; });
-  window.LIBRO = { avanti, indietro, vaiA, get cur() { return cur; }, get girando() { return girando; } };
+  window.LIBRO = { gira, vaiA, get g() { return g; }, get girando() { return girando; } };
 })();

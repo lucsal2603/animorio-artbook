@@ -118,4 +118,4 @@ button { font: inherit; color: inherit; }
 /* ---- dentro il libro: il foglio è già della misura giusta, al resto pensa il libro ---- */
 .nel-libro, .nel-libro body { background: transparent; }
 .nel-libro .scena { position: static; touch-action: none; }
-.nel-libro .pagina { box-shadow: none; }
+.nel-libro .pagina { box-shadow: none; -webkit-user-select: none; user-select: none; }

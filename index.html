@@ -7,37 +7,44 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="comune/artbook.css">
 <style>
-/* ---- il libro ---- */
-.libro { position: absolute; left: 0; top: 0; width: 794px; height: 1104px; transform-origin: 0 0; perspective: 2800px; perspective-origin: 0% 50%; transform-style: preserve-3d; }
-.foglio { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+/* ---- il libro aperto: due pagine di 794 x 1104, la piega a 794 ---- */
+.libro { position: absolute; left: 0; top: 0; width: 1588px; height: 1104px; transform-origin: 0 0; }
+.sposta { position: absolute; inset: 0; perspective: 3400px; perspective-origin: 794px 50%; transform-style: preserve-3d; }
+.foglio { position: absolute; left: 794px; top: 0; width: 794px; height: 1104px; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
 /* quale lato si vede lo decide libro.js dall'angolo: Chrome non nasconde sempre il lato girato */
 .faccia { position: absolute; inset: 0; overflow: hidden; }
-.fronte { box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.18); }
-.fronte iframe { position: absolute; left: 0; top: 0; width: 794px; height: 1104px; border: 0; display: block; }
-/* il rovescio di un foglio: carta, con la pagina che traspare appena */
-.retro { transform: rotateY(180deg); background: linear-gradient(90deg, #ddd3c2, #e9e1d2 12%, #e9e1d2 88%, #d8cebc); box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
-/* il risguardo dietro la copertina: petrolio, con i rombi del marchio stampati */
-.retro--risguardo { background-color: #072a29;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 12 32 22 22 32 12 22Z' fill='none' stroke='%230f4f4c' stroke-width='1.2'/%3E%3Cpath d='M22 17 27 22 22 27 17 22Z' fill='%230b3b39'/%3E%3C/svg%3E");
-  box-shadow: inset -18px 0 30px -12px rgba(0,0,0,.6), 0 30px 80px -20px rgba(0,0,0,.6); }
-/* la luce e l'ombra del foglio che gira */
-.piega { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5;
-  background: linear-gradient(90deg, rgba(0,0,0,.0) 0%, rgba(0,0,0,.05) 40%, rgba(255,250,240,.28) 62%, rgba(0,0,0,.32) 100%); background-size: 220% 100%; }
-.piega--retro { background: linear-gradient(270deg, rgba(0,0,0,.35), rgba(0,0,0,0) 45%); }
-.ombra-sotto { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5;
-  background: linear-gradient(90deg, rgba(0,0,0,.5), rgba(0,0,0,.18) 38%, rgba(0,0,0,0) 70%); }
-/* la pila dei fogli sui bordi */
-.pila { position: absolute; top: 4px; bottom: 4px; width: 0; pointer-events: none;
-  background: repeating-linear-gradient(90deg, #e6ddcc 0 1px, #cfc4b0 1px 1.7px); box-shadow: 0 30px 60px -24px rgba(0,0,0,.55); }
-.pila--dx { left: 794px; border-radius: 0 3px 3px 0; }
-.pila--sx { right: 794px; border-radius: 3px 0 0 3px; }
+.fronte { box-shadow: 14px 26px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.14); }
+.retro { transform: rotateY(180deg); box-shadow: -14px 26px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.14); }
+.faccia iframe { position: absolute; left: 0; top: 0; width: 794px; height: 1104px; border: 0; display: block; }
+/* il risguardo: petrolio coi rombi del marchio stampati, e la luce calda della pagina accanto che ci arriva sopra */
+.risguardo { background-color: #072a29;
+  background-image: radial-gradient(70% 45% at 100% 30%, rgba(255,138,61,.16), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 12 32 22 22 32 12 22Z' fill='none' stroke='%230f4f4c' stroke-width='1.2'/%3E%3Cpath d='M22 17 27 22 22 27 17 22Z' fill='%230b3b39'/%3E%3C/svg%3E"); }
+/* la curva del foglio che si alza e l'ombra che getta sulle pagine sotto */
+.piega { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5; }
+.piega--dx { background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,.08) 22%, rgba(255,250,240,.22) 58%, rgba(0,0,0,.18) 100%); }
+.piega--sx { background: linear-gradient(270deg, rgba(0,0,0,.42), rgba(0,0,0,.08) 22%, rgba(255,250,240,.22) 58%, rgba(0,0,0,.18) 100%); }
+.ombra-sotto { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5; }
+.ombra-sotto--dx { background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.16) 40%, rgba(0,0,0,0) 75%); }
+.ombra-sotto--sx { background: linear-gradient(270deg, rgba(0,0,0,.55), rgba(0,0,0,.16) 40%, rgba(0,0,0,0) 75%); }
+/* la piega fra le due pagine */
+.gola { position: absolute; left: 744px; top: 0; width: 100px; height: 1104px; pointer-events: none; z-index: 150; opacity: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.07) 30%, rgba(0,0,0,.28) 49%, rgba(255,255,255,.06) 51%, rgba(0,0,0,.08) 70%, rgba(0,0,0,0)); }
+/* le pile dei fogli sui bordi */
+.pila { position: absolute; top: 5px; bottom: 5px; width: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #e6ddcc 0 1.3px, #c9bda8 1.3px 2.6px); box-shadow: 0 30px 60px -24px rgba(0,0,0,.55); }
+.pila--dx { left: 1588px; border-radius: 0 4px 4px 0; }
+.pila--sx { right: 1588px; border-radius: 4px 0 0 4px; }
+/* i bordi esterni: l'angolo si solleva, si prende e si trascina */
+.angolo { position: absolute; top: 0; width: 46px; height: 1104px; z-index: 300; cursor: grab; touch-action: none; }
+.angolo--dx { left: 1542px; } .angolo--sx { left: 0; }
 .scena.gira iframe { pointer-events: none; }
+.scena.trascina, .scena.trascina * { cursor: grabbing !important; }
 
 /* ---- la copertina ---- */
-#copertina { position: absolute; inset: 0; cursor: pointer; }
-#copertina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
-.foglio[data-i='0'] .fronte { background: none !important; box-shadow: none; overflow: visible; }
-.foglio[data-i='0'] .fronte img { filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); }
+#copertina { position: absolute; inset: 0; cursor: grab; }
+#copertina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); }
+.foglio[data-k='0'] .fronte { box-shadow: none; overflow: visible; }
 .riflesso { position: absolute; inset: 1% 2% 1% 3%; pointer-events: none; mix-blend-mode: soft-light;
   background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,246,232,.85) 50%, rgba(255,255,255,0) 65%); background-size: 260% 100%; background-position: 130% 0; }
 .lucido { position: absolute; inset: 1% 2% 1% 3%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0;
@@ -73,8 +80,8 @@
 </div>
 
 <nav class="barra barra--nav" aria-label="Pages">
-  <a href="#" data-vai="-1" aria-label="Previous page"><svg viewBox="0 0 14 14"><path d="M12 7H2M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-  <a href="#" data-vai="1" aria-label="Next page"><svg viewBox="0 0 14 14"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a href="#" data-vai="-1" aria-label="Previous pages"><svg viewBox="0 0 14 14"><path d="M12 7H2M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a href="#" data-vai="1" aria-label="Next pages"><svg viewBox="0 0 14 14"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <span class="barra__nome" id="nome"></span>
 </nav>
 <div class="barra barra--zoom">
@@ -85,7 +92,7 @@
 <div class="aiuto" id="aiuto"></div>
 <div class="apri"><button class="pillola" id="apri" type="button"><span data-testo="Open the book">Open the book</span><svg viewBox="0 0 16 16"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 
-<script>document.getElementById('aiuto').textContent = matchMedia('(hover: hover)').matches ? 'Scroll or double-click to zoom. Arrows to turn the page.' : 'Pinch or double-tap to zoom. Swipe to turn the page.';</script>
+<script>document.getElementById('aiuto').textContent = matchMedia('(hover: hover)').matches ? 'Drag a page or its corner to turn it. Scroll to zoom.' : 'Drag a page to turn it. Pinch to zoom.';</script>
 <script src="comune/js/gsap.min.js"></script>
 <script src="comune/pagine.js"></script>
 <script src="comune/libro.js"></script>

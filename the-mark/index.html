@@ -54,6 +54,7 @@
 <script src="../comune/js/gsap.min.js"></script>
 <script src="../comune/js/rough.js"></script>
 <script src="../comune/pagine.js"></script>
+<script src="../comune/ponti.js"></script>
 <script src="../comune/artbook.js"></script>
 <script>
 AB.avvia((tl) => {
@@ -99,7 +100,7 @@ AB.avvia((tl) => {
   AB.PAGINE.slice(2).forEach(([p, nome], i) => {
     const a = html('a', '', indice, `<span>${nome}</span>${verso}`);
     a.href = AB.RADICE + p;
-    a.addEventListener('click', (e) => { e.preventDefault(); AB.vai(i + 2 - AB.indice); });
+    a.addEventListener('click', (e) => { e.preventDefault(); AB.vaiA(i + 2); });
   });
   const n = html('div', 'nastro', $('#pagina')); n.style.cssText = 'left:612px;top:100px;width:96px;height:20px;transform:rotate(-5deg)';
   AB.alzati(indice, { y: -6, s: 1.02 });

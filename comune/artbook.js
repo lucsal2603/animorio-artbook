@@ -46,7 +46,7 @@
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((tipo) => addEventListener(tipo, (e) => {
       if (tipo === 'pointerdown') { giu = { x: e.clientX, y: e.clientY }; trascinando = false; }
       else if (tipo === 'pointermove' && giu && Math.hypot(e.clientX - giu.x, e.clientY - giu.y) > 6) trascinando = true;
-      manda({ tipo, id: e.pointerId, x: e.clientX, y: e.clientY, pt: e.pointerType, libero: tipo === 'pointerdown' ? libero(e.target) : undefined,
+      manda({ tipo, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.screenX, sy: e.screenY, pt: e.pointerType, libero: tipo === 'pointerdown' ? libero(e.target) : undefined,
         tasto: tipo === 'pointerdown' ? !!e.target.closest('button, a, .tocca, [data-tieni]') : undefined });
       if (tipo === 'pointerup' || tipo === 'pointercancel') { giu = null; if (trascinando) setTimeout(() => { trascinando = false; }, 0); }
     }, true));
@@ -59,6 +59,10 @@
     });
   }
   /* sfogliare da dentro una pagina (l'indice dell'apertura) */
+  function vaiA(pagina) {
+    if (LIBRO) { manda({ tipo: 'vaiA', pagina }); return; }
+    const p = PAGINE[pagina]; if (p) location.href = RADICE + p[0] + '?fermo';
+  }
   function vai(passo) {
     if (LIBRO) { manda({ tipo: 'vai', passo }); return; }
     const p = PAGINE[indice + passo]; if (p) location.href = RADICE + p[0] + '?fermo';
@@ -74,15 +78,15 @@
     gesso: { stroke: '#ffb27a', strokeWidth: 1.5, roughness: 1.6, bowing: 1.5, seed: 5 },
   };
   /* un foglio da disegno: un svg grande come la pagina, sopra o sotto gli altri pezzi */
-  function foglio(id, sopra = false) {
-    const s = el('svg', { class: 'a', id, width: 794, height: 1104, style: `left:0;top:0;pointer-events:none;${sopra ? 'z-index:15' : ''}` }, pagina);
+  function foglio(id, sopra = false, largo = 794, sinistra = 0) {
+    const s = el('svg', { class: 'a', id, width: largo, height: 1104, style: `left:${sinistra}px;top:0;pointer-events:none;${sopra ? 'z-index:15' : ''}` }, pagina);
     const rc = rough.svg(s);
     return {
       s, rc,
       /* aggiunge un tratto che si disegna all'istante t dell'entrata */
       tratto(nodo, t = 1) { s.appendChild(nodo); tratti.push([nodo, t]); return nodo; },
       nota(x, y, testo, cls = 'penna', rot = 0, t = 1, size, colore) {
-        const f = el('foreignObject', { x, y, width: 420, height: 110, transform: `rotate(${rot} ${x} ${y})` }, s);
+        const f = el('foreignObject', { x, y, width: 760, height: 110, transform: `rotate(${rot} ${x} ${y})` }, s);
         const d = html('div', cls, null, testo); d.style.display = 'inline-block';
         if (size) d.style.fontSize = size + 'px'; if (colore) d.style.color = colore;
         f.appendChild(d); scritte.push([d, t]); return d;
@@ -175,6 +179,15 @@
     Promise.all(fonti.map((f) => document.fonts.load(f))).then(() => document.fonts.ready).then(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
       const pezzo = costruisci(tl) || {};
+      /* il ponte: quello che passa sopra la piega e continua sull'altra pagina della doppia. Lo disegnano tutte e due
+         le pagine, nelle coordinate della doppia (1588 x 1104): quella di destra lo vede spostato di una pagina */
+      const doppia = window.ARTBOOK_DOPPIA && window.ARTBOOK_DOPPIA(indice);
+      const ponte = doppia && window.ARTBOOK_PONTI && window.ARTBOOK_PONTI[doppia.sx + '-' + doppia.dx];
+      if (ponte) {
+        const f = foglio('ponte', true, 1588, doppia.lato === 'dx' ? -794 : 0);
+        f.s.style.zIndex = 30;
+        ponte(f, tl, { AB: window.AB, lato: doppia.lato });
+      }
       /* i tratti si disegnano, le note si scrivono */
       tratti.forEach(([g]) => g.querySelectorAll('path').forEach((p) => {
         if (p.getAttribute('stroke-dasharray')) return;
@@ -208,6 +221,6 @@
     });
   }
 
-  window.AB = { RADICE, PAGINE, indice, FERMO, LIBRO, RIDOTTO, HOVER, $, $$, el, html, pagina, foglio, penne, rombo, nascita, lampoIn, FACCE, alzati, bozza, larghezza, avvia, vai,
+  window.AB = { RADICE, PAGINE, indice, FERMO, LIBRO, RIDOTTO, HOVER, $, $$, el, html, pagina, foglio, penne, rombo, nascita, lampoIn, FACCE, alzati, bozza, larghezza, avvia, vai, vaiA,
     get trascinando() { return trascinando; } };
 })();
