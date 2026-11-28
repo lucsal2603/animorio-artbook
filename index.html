@@ -25,10 +25,23 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #1d1b18; height: 100%; }
 body { overflow: hidden; }
-.scena { position: fixed; inset: 0; display: grid; place-items: center; }
+.scena { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+.scena.zoom { cursor: grab; } .scena.trascina, .scena.trascina * { cursor: grabbing !important; }
+.fermo .scena { position: static; }
+/* i comandi dello zoom, fuori dalla pagina */
+.zoom-comandi { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 6px; align-items: center; z-index: 10; font-family: 'Mona Sans', sans-serif; }
+.zoom-comandi button { height: 40px; min-width: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(236,228,214,.94); color: #141210;
+  font: 620 12px 'Mona Sans', sans-serif; font-stretch: 112%; cursor: pointer; display: grid; place-items: center; box-shadow: 0 6px 18px -6px rgba(0,0,0,.6);
+  transition: transform .32s cubic-bezier(.34,1.9,.45,1), background .2s; }
+.zoom-comandi button svg { width: 14px; height: 14px; }
+@media (hover: hover) { .zoom-comandi button:hover { transform: scale(1.08); background: #fff; } }
+.zoom-comandi button:active { transform: scale(.94); }
+.zoom-comandi button:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 2px; }
+.zoom-aiuto { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); color: rgba(236,228,214,.8); font: 520 12px 'Mona Sans', sans-serif; font-stretch: 110%; pointer-events: none; z-index: 10; white-space: nowrap; }
+.fermo .zoom-comandi, .fermo .zoom-aiuto { display: none; }
 .pagina {
   position: relative; width: 794px; height: 1104px; overflow: hidden; flex: none;
-  transform: scale(var(--s, 1)); transform-origin: 50% 50%;
+  position: absolute; left: 0; top: 0; transform-origin: 0 0;
   background: var(--carta); color: var(--inchiostro);
   font-family: 'Mona Sans', sans-serif; font-weight: 430;
   box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.2);
@@ -166,6 +179,12 @@ svg { display: block; overflow: visible; }
   </svg>
 </div>
 </div>
+<div class="zoom-comandi" id="zoom-comandi">
+  <button type="button" data-zoom="meno" aria-label="Zoom out"><svg viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <button type="button" data-zoom="piu" aria-label="Zoom in"><svg viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <button type="button" data-zoom="intera">Whole page</button>
+</div>
+<div class="zoom-aiuto" id="zoom-aiuto">Scroll, pinch or double-click to zoom. Drag to move.</div>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/rough.js"></script>
@@ -185,13 +204,107 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, padre) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (padre) padre.appendChild(e); return e; };
 const pagina = $('#pagina');
 
-/* la pagina sta sempre tutta nello schermo */
+/* ---- la pagina sta sempre tutta nello schermo, senza scorrere; si ingrandisce per i dettagli ---- */
+const ZOOM_MASSIMO = 5;
+const scena = $('.scena');
+const vista = { s0: 1, z: 1, x: 0, y: 0 };
+let trascinando = false, appenaTrascinato = false;
+function applica() {
+  if (FERMO) return;
+  pagina.style.transform = `translate(${vista.x}px, ${vista.y}px) scale(${vista.s0 * vista.z})`;
+  scena.classList.toggle('zoom', vista.z > 1.01);
+}
+function limita() {
+  const S = vista.s0 * vista.z, w = 794 * S, h = 1104 * S, W = innerWidth, H = innerHeight, M = 16;
+  vista.x = w <= W ? (W - w) / 2 : gsap.utils.clamp(W - w - M, M, vista.x);
+  vista.y = h <= H ? (H - h) / 2 : gsap.utils.clamp(H - h - M, M, vista.y);
+}
 function misura() {
   if (FERMO) return;
-  const s = Math.min(innerWidth * 0.96 / 794, innerHeight * 0.96 / 1104);
-  pagina.style.setProperty('--s', s.toFixed(4));
+  const S = vista.s0 * vista.z;
+  /* il punto della pagina al centro dello schermo resta al centro */
+  const cx = (innerWidth / 2 - vista.x) / S, cy = (innerHeight / 2 - vista.y) / S;
+  vista.s0 = Math.min(innerWidth * 0.96 / 794, innerHeight * 0.96 / 1104);
+  const N = vista.s0 * vista.z;
+  vista.x = innerWidth / 2 - cx * N; vista.y = innerHeight / 2 - cy * N;
+  limita(); applica();
 }
-misura(); addEventListener('resize', misura);
+function zoomA(nz, px, py) {
+  nz = gsap.utils.clamp(1, ZOOM_MASSIMO, nz);
+  const S = vista.s0 * vista.z, N = vista.s0 * nz;
+  vista.x = px - (px - vista.x) * N / S; vista.y = py - (py - vista.y) * N / S; vista.z = nz;
+  limita(); applica();
+}
+const zoomCorsa = { z: 1 };
+function zoomAnimato(nz, px = innerWidth / 2, py = innerHeight / 2) {
+  gsap.killTweensOf(zoomCorsa); zoomCorsa.z = vista.z;
+  gsap.to(zoomCorsa, { z: gsap.utils.clamp(1, ZOOM_MASSIMO, nz), duration: RIDOTTO ? 0 : .55, ease: 'power3.out', onUpdate: () => zoomA(zoomCorsa.z, px, py) });
+}
+if (!FERMO) {
+  vista.s0 = Math.min(innerWidth * 0.96 / 794, innerHeight * 0.96 / 1104);
+  limita(); applica();
+  addEventListener('resize', misura);
+  /* la rotellina e il pizzico del trackpad ingrandiscono attorno al puntatore (anche ctrl + rotellina: niente zoom del browser) */
+  scena.addEventListener('wheel', (e) => {
+    e.preventDefault(); gsap.killTweensOf(zoomCorsa);
+    const k = e.ctrlKey ? 0.012 : 0.0022;
+    zoomA(vista.z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 16 : 1) * k), e.clientX, e.clientY);
+  }, { passive: false });
+  /* dita e trascinamento */
+  const dita = new Map(); let pizzico = null, partenza = null, ultimoTocco = 0;
+  scena.addEventListener('pointerdown', (e) => {
+    dita.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (dita.size === 2) {
+      const [a, b] = [...dita.values()];
+      pizzico = { d: Math.hypot(a.x - b.x, a.y - b.y), z: vista.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      partenza = null; trascinando = true;
+    } else if (dita.size === 1 && !e.target.closest('#pellicola, .zoom-comandi')) {
+      partenza = { x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y };
+    }
+  });
+  addEventListener('pointermove', (e) => {
+    if (!dita.has(e.pointerId)) return;
+    dita.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pizzico && dita.size >= 2) {
+      const [a, b] = [...dita.values()];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      vista.x += mx - pizzico.mx; vista.y += my - pizzico.my; pizzico.mx = mx; pizzico.my = my;
+      zoomA(pizzico.z * Math.hypot(a.x - b.x, a.y - b.y) / pizzico.d, mx, my);
+    } else if (partenza && vista.z > 1.01) {
+      const dx = e.clientX - partenza.x, dy = e.clientY - partenza.y;
+      if (!trascinando && Math.hypot(dx, dy) > 5) { trascinando = true; scena.classList.add('trascina'); }
+      if (trascinando) { vista.x = partenza.vx + dx; vista.y = partenza.vy + dy; limita(); applica(); }
+    }
+  });
+  const fine = (e) => {
+    if (!dita.has(e.pointerId)) return;
+    dita.delete(e.pointerId);
+    if (dita.size < 2) pizzico = null;
+    if (dita.size === 0) {
+      if (trascinando) { appenaTrascinato = true; setTimeout(() => { appenaTrascinato = false; }, 0); }
+      else if (e.pointerType === 'touch' && !e.target.closest('#pellicola, .zoom-comandi')) {
+        /* doppio tocco */
+        const ora = performance.now();
+        if (ora - ultimoTocco < 320) { zoomAnimato(vista.z > 1.3 ? 1 : 2.6, e.clientX, e.clientY); ultimoTocco = 0; } else ultimoTocco = ora;
+      }
+      trascinando = false; partenza = null; scena.classList.remove('trascina');
+    }
+  };
+  addEventListener('pointerup', fine); addEventListener('pointercancel', fine);
+  /* dopo un trascinamento il clic non conta */
+  addEventListener('click', (e) => { if (appenaTrascinato) { e.stopPropagation(); e.preventDefault(); } }, true);
+  scena.addEventListener('dblclick', (e) => { if (e.target.closest('#pellicola')) return; zoomAnimato(vista.z > 1.3 ? 1 : 2.6, e.clientX, e.clientY); });
+  /* tastiera: + - 0, anche con ctrl o cmd */
+  addEventListener('keydown', (e) => {
+    const t = { '+': 'piu', '=': 'piu', '-': 'meno', '_': 'meno', '0': 'intera' }[e.key];
+    if (!t) return; e.preventDefault(); comando(t);
+  });
+  const comando = (t) => zoomAnimato(t === 'intera' ? 1 : vista.z * (t === 'piu' ? 1.6 : 1 / 1.6));
+  $('#zoom-comandi').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) comando(b.dataset.zoom); });
+  $('#zoom-comandi').addEventListener('pointerdown', (e) => e.stopPropagation());
+  if (!HOVER) $('#zoom-aiuto').textContent = 'Pinch or double-tap to zoom. Drag to move.';
+  gsap.to('#zoom-aiuto', { autoAlpha: 0, duration: .8, delay: 6 });
+}
 
 /* ---- il rombo vero (src/components/Rombo.astro) ---- */
 const FACCE = [
@@ -563,6 +676,7 @@ const curve = (function () {
     return { x, t: p * DURATA_NASCITA };
   };
   s.addEventListener('pointermove', (e) => {
+    if (trascinando) return;
     const { x, t } = istanteDa(e);
     foto.ferma(); foto.tl.seek(t);
     gsap.set(pell.testina, { x });
