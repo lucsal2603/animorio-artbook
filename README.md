@@ -13,8 +13,8 @@ The Art of Digital Motion. An animated digital artbook: every page enters like t
 - `the-mark/petrol-and-tungsten/`: the palette, with contrast measured live.
 - `the-mark/the-pill/`: the elastic button, with the square key that went away.
 
-Every page fits the screen and zooms (scroll, pinch, double-click, + and -). Arrows, keys or a swipe turn the page. Add `?fermo` for the still version of a page, ready to print (210 x 292 mm).
+`index.html` is the book: every page is a leaf (an isolated iframe) that turns on the spine in 3D, with the bend, the light and the shadow on the leaf below; the cover opens like a hardback, with the endpaper behind it. The book fits the screen and zooms (scroll, pinch, double-click, + and -). Arrows, keys or a swipe turn the page; `#the-letters` opens the book on that page. A page opened on its own goes to the book; add `?fermo` for the still version, ready to print (210 x 292 mm).
 
-`comune/` holds what the pages share: `artbook.css`, `artbook.js` (fit and zoom, page turns through the shutter, hand drawing with Rough.js, the real mark), fonts and libraries.
+`comune/` holds what the pages share: `pagine.js` (the order), `libro.js` (the book: fit, zoom, turning), `artbook.css`, `artbook.js` (each page: waiting for its turn, hand drawing with Rough.js, the real mark), fonts and libraries.
 
 Fonts: Mona Sans, JetBrains Mono, Reenie Beanie, Covered By Your Grace (SIL Open Font License). Libraries: GSAP, Rough.js.

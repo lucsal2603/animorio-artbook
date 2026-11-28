@@ -7,18 +7,44 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="comune/artbook.css">
 <style>
-.pagina { background: none; perspective: 1400px; box-shadow: none; overflow: visible; }
-.libro { position: absolute; inset: 0; transform-style: preserve-3d; cursor: pointer; }
-.libro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
-  filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); user-select: none; -webkit-user-drag: none; }
+/* ---- il libro ---- */
+.libro { position: absolute; left: 0; top: 0; width: 794px; height: 1104px; transform-origin: 0 0; perspective: 2800px; perspective-origin: 0% 50%; transform-style: preserve-3d; }
+.foglio { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+/* quale lato si vede lo decide libro.js dall'angolo: Chrome non nasconde sempre il lato girato */
+.faccia { position: absolute; inset: 0; overflow: hidden; }
+.fronte { box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.18); }
+.fronte iframe { position: absolute; left: 0; top: 0; width: 794px; height: 1104px; border: 0; display: block; }
+/* il rovescio di un foglio: carta, con la pagina che traspare appena */
+.retro { transform: rotateY(180deg); background: linear-gradient(90deg, #ddd3c2, #e9e1d2 12%, #e9e1d2 88%, #d8cebc); box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
+/* il risguardo dietro la copertina: petrolio, con i rombi del marchio stampati */
+.retro--risguardo { background-color: #072a29;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 12 32 22 22 32 12 22Z' fill='none' stroke='%230f4f4c' stroke-width='1.2'/%3E%3Cpath d='M22 17 27 22 22 27 17 22Z' fill='%230b3b39'/%3E%3C/svg%3E");
+  box-shadow: inset -18px 0 30px -12px rgba(0,0,0,.6), 0 30px 80px -20px rgba(0,0,0,.6); }
+/* la luce e l'ombra del foglio che gira */
+.piega { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5;
+  background: linear-gradient(90deg, rgba(0,0,0,.0) 0%, rgba(0,0,0,.05) 40%, rgba(255,250,240,.28) 62%, rgba(0,0,0,.32) 100%); background-size: 220% 100%; }
+.piega--retro { background: linear-gradient(270deg, rgba(0,0,0,.35), rgba(0,0,0,0) 45%); }
+.ombra-sotto { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5;
+  background: linear-gradient(90deg, rgba(0,0,0,.5), rgba(0,0,0,.18) 38%, rgba(0,0,0,0) 70%); }
+/* la pila dei fogli sui bordi */
+.pila { position: absolute; top: 4px; bottom: 4px; width: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #e6ddcc 0 1px, #cfc4b0 1px 1.7px); box-shadow: 0 30px 60px -24px rgba(0,0,0,.55); }
+.pila--dx { left: 794px; border-radius: 0 3px 3px 0; }
+.pila--sx { right: 794px; border-radius: 3px 0 0 3px; }
+.scena.gira iframe { pointer-events: none; }
+
+/* ---- la copertina ---- */
+#copertina { position: absolute; inset: 0; cursor: pointer; }
+#copertina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
+.foglio[data-i='0'] .fronte { background: none !important; box-shadow: none; overflow: visible; }
+.foglio[data-i='0'] .fronte img { filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); }
 .riflesso { position: absolute; inset: 1% 2% 1% 3%; pointer-events: none; mix-blend-mode: soft-light;
-  background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,246,232,.85) 50%, rgba(255,255,255,0) 65%);
-  background-size: 260% 100%; background-position: 130% 0; }
+  background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,246,232,.85) 50%, rgba(255,255,255,0) 65%); background-size: 260% 100%; background-position: 130% 0; }
 .lucido { position: absolute; inset: 1% 2% 1% 3%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0;
   background: radial-gradient(60% 50% at var(--lx, 50%) var(--ly, 30%), rgba(255,255,255,.9), transparent 70%); }
-.grana { display: none; }
+
+/* ---- la pillola elastica del sito: apre il libro ---- */
 .apri { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 31; }
-/* la pillola elastica del sito: la scritta si allarga, il fondo si gonfia */
 .pillola { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border: 0; border-radius: 999px;
   background: none; color: #141210; font: 640 14px 'Mona Sans', sans-serif; font-stretch: 100%; letter-spacing: -.01em; cursor: pointer; isolation: isolate; white-space: nowrap; }
 .pillola::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--tungsteno);
@@ -33,46 +59,35 @@
 }
 .pillola:active::before { transform: scale(1.03, .88); }
 .pillola:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.fermo .apri { display: none; }
 </style>
 </head>
 <body>
 <div class="scena">
-<div class="pagina" id="pagina">
-  <div class="libro tocca" id="libro">
-    <img src="comune/copertina.webp" alt="Animorio, The Art of Digital Motion. Vol. 01, the official artbook." draggable="false">
-    <div class="riflesso" id="riflesso"></div>
-    <div class="lucido" id="lucido"></div>
-  </div>
+  <div class="libro" id="libro"></div>
 </div>
+
+<div id="copertina">
+  <img src="comune/copertina.webp" alt="Animorio, The Art of Digital Motion. Vol. 01, the official artbook." draggable="false">
+  <div class="riflesso" id="riflesso"></div>
+  <div class="lucido" id="lucido"></div>
 </div>
+
+<nav class="barra barra--nav" aria-label="Pages">
+  <a href="#" data-vai="-1" aria-label="Previous page"><svg viewBox="0 0 14 14"><path d="M12 7H2M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a href="#" data-vai="1" aria-label="Next page"><svg viewBox="0 0 14 14"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <span class="barra__nome" id="nome"></span>
+</nav>
+<div class="barra barra--zoom">
+  <button type="button" data-zoom="meno" aria-label="Zoom out"><svg viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <button type="button" data-zoom="piu" aria-label="Zoom in"><svg viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <button type="button" data-zoom="intera">Whole page</button>
+</div>
+<div class="aiuto" id="aiuto"></div>
 <div class="apri"><button class="pillola" id="apri" type="button"><span data-testo="Open the book">Open the book</span><svg viewBox="0 0 16 16"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 
+<script>document.getElementById('aiuto').textContent = matchMedia('(hover: hover)').matches ? 'Scroll or double-click to zoom. Arrows to turn the page.' : 'Pinch or double-tap to zoom. Swipe to turn the page.';</script>
 <script src="comune/js/gsap.min.js"></script>
-<script src="comune/js/rough.js"></script>
-<script src="comune/artbook.js"></script>
-<script>
-AB.avvia((tl) => {
-  const { $, HOVER, RIDOTTO } = AB;
-  const libro = $('#libro'), lucido = $('#lucido');
-  tl.from(libro, { y: 60, rotationX: 18, scale: .94, transformOrigin: '50% 100%', duration: 1.4, ease: 'expo.out' }, 0)
-    .from('#apri', { y: 30, autoAlpha: 0, duration: .8, ease: 'back.out(1.6)' }, .7)
-    .to('#riflesso', { backgroundPosition: '-30% 0', duration: 1.2, ease: 'power2.inOut' }, .9);
-  /* il libro si piega verso il puntatore, con un lucido che lo segue */
-  if (HOVER && !RIDOTTO) {
-    libro.addEventListener('pointermove', (e) => {
-      const r = libro.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      gsap.to(libro, { rotationY: (px - .5) * 9, rotationX: -(py - .5) * 7, duration: .6, ease: 'power3.out' });
-      lucido.style.setProperty('--lx', px * 100 + '%'); lucido.style.setProperty('--ly', py * 100 + '%');
-      gsap.to(lucido, { opacity: .55, duration: .3 });
-    });
-    libro.addEventListener('pointerleave', () => { gsap.to(libro, { rotationY: 0, rotationX: 0, duration: .9, ease: 'elastic.out(1, .5)' }); gsap.to(lucido, { opacity: 0, duration: .4 }); });
-  }
-  const apri = () => AB.vai(1);
-  libro.addEventListener('click', apri);
-  $('#apri').addEventListener('click', apri);
-});
-</script>
+<script src="comune/pagine.js"></script>
+<script src="comune/libro.js"></script>
 </body>
 </html>

@@ -114,3 +114,8 @@ button { font: inherit; color: inherit; }
 .velario i { display: block; height: 100%; background: var(--p-800); transform-origin: 50% 0; }
 .velario i:nth-child(1) { width: 22%; } .velario i:nth-child(2) { width: 18%; } .velario i:nth-child(3) { width: 38%; } .velario i:nth-child(4) { width: 22%; }
 .fermo .barra, .fermo .aiuto, .fermo .velario { display: none; }
+
+/* ---- dentro il libro: il foglio è già della misura giusta, al resto pensa il libro ---- */
+.nel-libro, .nel-libro body { background: transparent; }
+.nel-libro .scena { position: static; touch-action: none; }
+.nel-libro .pagina { box-shadow: none; }
