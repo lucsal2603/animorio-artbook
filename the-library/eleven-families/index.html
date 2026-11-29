@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eleven families · The library · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 96px; text-align: right; }
+.titolo .giu { padding-right: 0; }
+.testo { right: 40px; top: 312px; width: 290px; text-align: right; }
+.carte { left: 30px; top: 430px; width: 734px; height: 620px; }
+.carta { position: absolute; width: 222px; padding: 12px 12px 12px 12px; background: var(--carta-chiara); box-shadow: 0 1px 1px rgba(60,40,10,.12), 0 8px 16px -8px rgba(60,40,10,.35);
+  display: grid; grid-template-columns: 54px 1fr; gap: 0 10px; align-items: start; cursor: pointer; }
+.carta svg { width: 54px; height: 54px; grid-row: span 2; overflow: visible; }
+.carta b { font-size: 13px; font-weight: 680; font-stretch: 112%; letter-spacing: -.01em; margin-top: 2px; transition: font-stretch .6s var(--elastico); }
+.carta p { font-size: 8.6px; line-height: 1.38; color: #4a4640; margin-top: 3px; }
+@media (hover: hover) { .carta:hover b { font-stretch: 125%; } }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>The library</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Eleven</span></span><span class="riga giu"><span>families</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>Every piece belongs to one family or more, and every family has its shape: an arch for scroll, a drop for text, a flower for hover. Point at a shape and it moves the way its family does.</p>
+  </div>
+  <div class="a carte" id="carte"></div>
+  <div class="a piede" style="left:40px" data-entra>THE LIBRARY</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, el, html, HOVER, RIDOTTO, penne } = AB;
+/* forme e tinte: src/lib/forme-famiglie.ts; le frasi: src/i18n/presentazioni.ts (inglese) */
+const TINTE = { caldo: ['#ffd27a', '#ff7a2e'], pesca: ['#ffe0c7', '#ff9a5c'], menta: ['#c8f7ec', '#2fa396'], lilla: ['#e4dbff', '#8c78ff'], burro: ['#fff4c4', '#ffbe3d'], acqua: ['#a9ece0', '#15706a'] };
+const FORME = {
+  fiore: 'M50 6c13 0 20 12 16 24 12-4 28 3 28 20s-16 24-28 20c4 12-3 24-16 24s-20-12-16-24C22 74 6 67 6 50s16-24 28-20C30 18 37 6 50 6Z',
+  anello: 'M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88Zm0 24a20 20 0 1 0 0 40a20 20 0 1 0 0-40Z',
+  stella: 'M50 4c4 30 16 42 46 46-30 4-42 16-46 46-4-30-16-42-46-46 30-4 42-16 46-46Z',
+  rombo: 'M50 6q4 0 7 3l34 34q7 7 0 14L57 91q-7 7-14 0L9 57q-7-7 0-14L43 9q3-3 7-3Z',
+  cupola: 'M6 86a44 44 0 0 1 88 0q0 6-6 6H12q-6 0-6-6Z',
+  goccia: 'M50 6c18 22 34 40 34 58a34 34 0 0 1-68 0c0-18 16-36 34-58Z',
+  pillola: 'M26 30h48a20 20 0 0 1 0 40H26a20 20 0 0 1 0-40Z',
+  arco: 'M8 92V52a42 42 0 0 1 84 0v40H68V54a18 18 0 0 0-36 0v38Z',
+  onda: 'M6 60c10-22 22-22 30 0s20 22 30 0 20-22 28 0v30H6Z',
+  tela: 'M24 8h52q16 0 16 16v52q0 16-16 16H24Q8 92 8 76V24Q8 8 24 8Zm-4 30q14-10 30-2t30 2v10q-14 8-30 0t-30 2Zm0 26q14-10 30-2t30 2v8q-14 8-30 0t-30 2Z',
+};
+const RICCIOLO = 'M10 68c10-40 26-40 30-12s18 30 24-4 20-30 28-6';
+const FAM = [
+  ['Scroll', 'arco', 'menta', 'Animations that follow the scrolling of the page: sections that hold still, images that open up, headings that assemble as you scroll down.'],
+  ['Text', 'goccia', 'caldo', 'Letters and words that move: headings that come in, sentences that rebuild themselves, characters that react to the pointer.'],
+  ['Hover', 'fiore', 'lilla', 'What happens when the pointer passes over an element: light, distortion, magnets, reveals.'],
+  ['SVG', 'ricciolo', 'burro', 'Animated vector drawings: lines that draw themselves, shapes that change, filters that warp.'],
+  ['Transitions', 'rombo', 'pesca', 'Moves from one page to the next, or between two states of the same page, without hard cuts.'],
+  ['Physics', 'anello', 'acqua', 'Objects with weight: springs, bounces, falls, ropes and cloth computed on every frame.'],
+  ['WebGL', 'cupola', 'caldo', 'Effects drawn by the graphics card with shaders: liquids, light, glass, distortion.'],
+  ['3D', 'stella', 'lilla', 'Three-dimensional scenes and objects made with Three.js, to turn and explore.'],
+  ['Images', 'onda', 'menta', 'Galleries and photos that open, slide, warp or reveal themselves.'],
+  ['Intro', 'pillola', 'pesca', 'Animated previews for logos: the logo arrives, a character makes a mess of it, then it heals.'],
+  ['Backgrounds', 'tela', 'burro', 'Living page backgrounds to put behind a headline or a section, without getting in the way of reading.'],
+];
+/* un mosaico sciolto: tre colonne, ogni carta un po' storta */
+const POS = [[0, 0], [250, 14], [500, 0], [6, 128], [256, 146], [506, 124], [0, 258], [250, 276], [500, 254], [126, 404], [380, 400]];
+const carte = FAM.map(([nome, forma, tinta, frase], i) => {
+  const c = html('div', 'carta', $('#carte'));
+  const id = 'g' + i;
+  const [a, b] = TINTE[tinta];
+  c.innerHTML = `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <g class="f">${forma === 'ricciolo'
+      ? `<path d="${RICCIOLO}" fill="none" stroke="url(#${id})" stroke-width="13" stroke-linecap="round"/>`
+      : `<path d="${FORME[forma]}" fill="url(#${id})" fill-rule="evenodd"/><path d="${FORME[forma]}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" transform="translate(-1.5 -1.5)" style="mix-blend-mode:soft-light"/>`}</g></svg>
+    <b>${nome}</b><p>${frase}</p>`;
+  c.style.left = POS[i][0] + 'px'; c.style.top = POS[i][1] + 'px';
+  gsap.set(c, { rotation: [-1.2, .9, -.5, 1.3, -.8, .6, 1.1, -1.4, .4, -.9, 1][i] });
+  /* ogni forma si muove come la sua famiglia */
+  const f = c.querySelector('.f');
+  const MOSSE = {
+    Scroll: () => gsap.fromTo(f, { y: 0 }, { keyframes: [{ y: -14, duration: .3, ease: 'power2.out' }, { y: 0, duration: .5, ease: 'bounce.out' }] }),
+    Text: () => gsap.fromTo(f, { scaleY: 1, scaleX: 1 }, { keyframes: [{ scaleY: .78, scaleX: 1.14, duration: .14 }, { scaleY: 1.08, scaleX: .94, duration: .16 }, { scaleY: 1, scaleX: 1, duration: .5, ease: 'elastic.out(1, .4)' }], transformOrigin: '50% 100%' }),
+    Hover: () => gsap.fromTo(f, { rotation: 0 }, { rotation: 72, duration: .8, ease: 'back.out(2)', transformOrigin: '50% 50%' }),
+    SVG: () => { const p = f.querySelector('path'); const L = p.getTotalLength(); return gsap.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }); },
+    Transitions: () => gsap.fromTo(f, { rotation: 0, scale: 1 }, { keyframes: [{ rotation: 90, scale: .7, duration: .3, ease: 'power2.in' }, { rotation: 180, scale: 1, duration: .5, ease: 'back.out(2)' }], transformOrigin: '50% 50%' }),
+    Physics: () => gsap.fromTo(f, { y: -30 }, { y: 0, duration: .9, ease: 'bounce.out' }),
+    WebGL: () => gsap.fromTo(f, { filter: 'hue-rotate(0deg) saturate(1)' }, { filter: 'hue-rotate(320deg) saturate(1.6)', duration: .9, yoyo: true, repeat: 1, ease: 'sine.inOut' }),
+    '3D': () => gsap.fromTo(f, { rotationY: 0 }, { rotationY: 360, duration: 1, ease: 'power3.inOut', transformOrigin: '50% 50%' }),
+    Images: () => gsap.fromTo(f, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .7, ease: 'power3.out' }),
+    Intro: () => gsap.fromTo(f, { scaleX: 1 }, { keyframes: [{ scaleX: .2, duration: .2 }, { scaleX: 1.15, duration: .25 }, { scaleX: 1, duration: .5, ease: 'elastic.out(1, .4)' }], transformOrigin: '50% 50%' }),
+    Backgrounds: () => gsap.fromTo(f, { x: 0 }, { keyframes: [{ x: 6, duration: .5, ease: 'sine.inOut' }, { x: -6, duration: 1, ease: 'sine.inOut' }, { x: 0, duration: .5, ease: 'sine.inOut' }] }),
+  };
+  const muovi = () => { if (!RIDOTTO) MOSSE[nome](); };
+  if (HOVER) c.addEventListener('pointerenter', muovi); else c.addEventListener('click', muovi);
+  AB.alzati(c, { y: -6, s: 1.03 });
+  return c;
+});
+
+/* ---- appunti ---- */
+const s = AB.foglio('sopra', true);
+s.nota(470, 1012, 'one piece can live in several families', 'penna', -1.5, 2.6, 17);
+s.nota(54, 970, 'the shapes are the covers of the Instagram highlights too', 'penna', 1, 2.8, 16);
+
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .25)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, .6)
+  .from(carte, { y: 50, rotation: (i) => (i % 2 ? 10 : -10), autoAlpha: 0, duration: .9, ease: 'back.out(1.5)', stagger: .06 }, .8)
+  .from(carte.map((c) => c.querySelector('.f')), { scale: 0, transformOrigin: '50% 50%', duration: .7, ease: 'back.out(2.2)', stagger: .06 }, 1.1);
+});
+</script>
+</body>
+</html>

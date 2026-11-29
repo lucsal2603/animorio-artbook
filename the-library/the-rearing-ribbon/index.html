@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rearing ribbon · The library · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.pagina { background: #111; }
+.demo { position: absolute; inset: 0; width: 794px; height: 1104px; border: 0; display: block; background: #111; }
+.poster { position: absolute; inset: 0; background: #111 url(../immagini/striscia-4.webp) center / cover no-repeat; }
+.etichetta-demo { left: 34px; bottom: 34px; width: 290px; padding: 14px 16px 12px; transform: rotate(-1.6deg); color: var(--inchiostro); z-index: 20; }
+.etichetta-demo h2 { font-size: 22px; font-weight: 720; font-stretch: 116%; letter-spacing: -.035em; line-height: 1; }
+.etichetta-demo p { font-size: 9.4px; line-height: 1.45; color: #4a4640; margin-top: 6px; }
+.etichetta-demo .fam { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+.etichetta-demo .fam span { font-size: 8px; font-weight: 620; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(20,18,16,.25); }
+.grana { opacity: .25; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="poster" id="poster"></div>
+  <iframe class="demo" id="demo" title="The rearing ribbon, live" data-tieni></iframe>
+  <div class="foglietto etichetta-demo" id="etichetta">
+    <h2>The rearing ribbon</h2>
+    <p>Live, the real demo from the library. Scroll inside it: the ribbon runs sideways, and the faster it goes, the more its left side rears towards you.</p>
+    <div class="fam"><span>Scroll</span><span>3D</span><span>WebGL</span><span>Images</span><span>Top</span></div>
+  </div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, FERMO, penne } = AB;
+const demo = $('#demo');
+/* la demo parte quando la pagina si vede, così il suo caricamento (le tre barre) si vede dall'inizio */
+const accendi = () => { if (!demo.src) demo.src = '../../demo/striscia-che-si-impenna/'; };
+demo.addEventListener('load', () => gsap.to('#poster', { autoAlpha: 0, duration: .6, delay: .2 }));
+const f = AB.foglio('sopra', true);
+f.nota(470, 30, 'scroll here', 'pennarello', -3, 1.2, 22, '#ffb27a');
+f.freccia([[560, 70], [590, 110], [596, 160]], { ...penne.gesso, strokeWidth: 1.6 }, 1.3);
+AB.alzati($('#etichetta'), { y: -6, s: 1.03 });
+tl.from('#etichetta', { y: 60, rotation: 8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, .6);
+if (FERMO) accendi();
+return { via: accendi, ridotto: accendi };
+});
+</script>
+</body>
+</html>

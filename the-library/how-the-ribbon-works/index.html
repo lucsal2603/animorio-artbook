@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the ribbon works · The library · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 36px; top: 96px; font-size: 76px; }
+.titolo .giu { padding-left: 46px; }
+.testo { left: 432px; top: 540px; width: 322px; }
+.striscia { left: 0; top: 326px; width: 794px; height: 186px; background: #16130f; }
+.striscia .f { position: absolute; top: 22px; width: 200px; height: 138px; background: center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.striscia small { position: absolute; top: 164px; font-size: 8px; font-weight: 620; color: rgba(236,228,214,.75); font-variant-numeric: tabular-nums; }
+.striscia i { position: absolute; width: 8px; height: 6px; border-radius: 1.4px; background: #ece4d6; opacity: .85; }
+.sala { left: 40px; top: 830px; width: 330px; padding: 14px 14px 10px; transform: rotate(-1.2deg); }
+.sala h4, .manopole h4 { font-size: 10px; font-weight: 680; font-stretch: 118%; margin-bottom: 8px; }
+.sala .righe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sala .c { height: 40px; border-radius: 3px; display: flex; align-items: flex-end; padding: 4px 5px; font-size: 7.4px; font-weight: 620; transition: transform .4s var(--elastico); }
+.sala .c:hover { transform: translateY(-3px) rotate(-2deg); }
+.manopole { left: 430px; top: 776px; width: 330px; padding: 14px 16px 12px; transform: rotate(1.4deg); }
+.manopola { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 10px; padding: 4px 0; }
+.manopola b { font: 600 8.6px 'JetBrains Mono', monospace; }
+.manopola input { width: 100%; accent-color: #f26a1f; }
+.manopola output { font: 500 8.6px 'JetBrains Mono', monospace; text-align: right; color: #a8440c; font-variant-numeric: tabular-nums; }
+.manopole p { font-size: 8.6px; line-height: 1.4; color: #4a4640; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <pre class="trama" id="trama" style="left:-20px;top:540px;transform:rotate(-2deg);transform-origin:0 0"></pre>
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The library</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>How the</span></span><span class="riga giu"><span>ribbon works</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>The cards never move themselves. The ribbon is a fixed surface in space, an S written as a function of x, and the cards travel through it: every corner of every card asks the same function where it should be, so a card crossing a bend takes the bend.</p>
+    <p>The entrance is the loader: three small bars fill, then each flies off and grows into one of the three cards in view. The bars were those cards all along.</p>
+  </div>
+  <div class="a striscia" id="striscia"></div>
+  <div class="foglietto sala" id="sala"><h4>Eight rooms, eight grounds</h4><div class="righe" id="sale"></div></div>
+  <div class="foglietto manopole" id="manopole" data-tieni><h4>The knobs, from the top of script.js</h4></div>
+  <div class="a piede" style="left:40px" data-entra>THE LIBRARY</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, $$, el, html, HOVER, RIDOTTO, penne } = AB;
+
+/* ---- la pellicola: fotogrammi veri della demo, ripresi in Chromium ---- */
+const st = $('#striscia');
+for (let x = 8; x < 794; x += 17) { [6, 172].forEach((y) => { const i = html('i', '', st); i.style.left = x + 'px'; i.style.top = y + 'px'; }); }
+const FOTO = [[1, '0.5 s', 'one bar'], [2, '1.3 s', 'three bars'], [3, '2.1 s', 'they fly'], [4, '3.6 s', 'cards'], [5, 'scrolled', 'rushing']];
+const fotogrammi = FOTO.map(([n, t, nome], i) => {
+  const d = html('div', 'f', st); d.style.left = (14 + i * 156) + 'px'; d.style.width = '148px'; d.style.backgroundImage = `url(../immagini/striscia-${n}.webp)`;
+  const s = html('small', '', st, `${t} &middot; ${nome}`); s.style.left = (16 + i * 156) + 'px';
+  return d;
+});
+
+/* ---- le sale: i fondi veri di ROOMS ---- */
+const SALE = [['Buttons', '#e9dcc3', '#1b1a17'], ['Keys', '#1f3b57', '#f4ead7'], ['Marbles', '#0f6b5c', '#f4ead7'], ['Matchboxes', '#c0452c', '#f4ead7'],
+  ['Tickets', '#f2c14e', '#1b1a17'], ['Stamps', '#d8d0bd', '#1b1a17'], ['Spoons', '#26272b', '#f4ead7'], ['Combs', '#7a4e2d', '#f4ead7']];
+SALE.forEach(([n, fondo, ink]) => { const c = html('div', 'c', $('#sale'), n); c.style.background = fondo; c.style.color = ink; });
+
+/* ---- le manopole: i valori veri, da girare; il disegno della S risponde ---- */
+const MAN = [['DEPTH', .2, 0, .5, .01, 'how deep the S goes'], ['SPAN', 1.15, .5, 2, .05, 'how much of the S fits'], ['BANK', -.16, -.5, .5, .01, 'the lean into its slope'], ['WRING', 1.8, 0, 3, .1, 'the twist at full speed']];
+const valori = {};
+const man = $('#manopole');
+MAN.forEach(([n, v, a, b, passo]) => {
+  valori[n] = v;
+  const r = html('label', 'manopola', man, `<b>${n}</b><input type="range" min="${a}" max="${b}" step="${passo}" value="${v}"><output>${v}</output>`);
+  const inp = r.querySelector('input'), out = r.querySelector('output');
+  inp.addEventListener('input', () => { valori[n] = +inp.value; out.textContent = (+inp.value).toFixed(2); disegnaS(); });
+});
+html('p', '', man, 'Turn them: the sketch of the S on the left answers. In the Playground of the site the same values become knobs for the real ribbon.');
+
+/* ---- lo schizzo della S: una superficie scritta come funzione di x ---- */
+const f = AB.foglio('schizzo');
+const sv = el('g', {}, f.s);
+const S = { x0: 40, x1: 400, y: 640, alto: 90 };
+let tratti = [];
+function disegnaS(prima) {
+  tratti.forEach((t) => t.remove()); tratti = [];
+  const rc = f.rc; const pts = [], bordo = [];
+  for (let k = 0; k <= 40; k++) {
+    const u = k / 40, x = S.x0 + u * (S.x1 - S.x0);
+    /* la S: profondità che va e viene lungo x, la piega (BANK) inclina la striscia */
+    const p = Math.sin((u - .5 + -0.2 / valori.SPAN) * Math.PI * valori.SPAN) * valori.DEPTH * 260;
+    const lean = valori.BANK * Math.cos((u - .5) * Math.PI * valori.SPAN) * 60;
+    const tw = (u - .5) * valori.WRING * 10;
+    pts.push([x, S.y - p * .35 + tw]); bordo.push([x, S.y - p * .35 + 54 + lean - tw]);
+  }
+  const o = { ...penne.matita, strokeWidth: 1, roughness: .7, seed: 8 };
+  tratti.push(rc.curve(pts, o), rc.curve(bordo, o), rc.line(...pts[0], ...bordo[0], o), rc.line(...pts[40], ...bordo[40], o));
+  for (let k = 5; k < 40; k += 5) tratti.push(rc.line(...pts[k], ...bordo[k], { ...o, strokeWidth: .5 }));
+  tratti.forEach((t) => sv.appendChild(t));
+  if (prima) tratti.forEach((t, i) => f.tratto(t, 1.6 + i * .04));
+}
+disegnaS(true);
+f.nota(40, 560, 'the S, from above: a function of x', 'pennarello', -2, 1.5, 19);
+f.nota(300, 712, 'cards travel through it', 'penna', 2, 2.0, 17);
+f.freccia([[360, 708], [350, 690], [338, 676]], { ...penne.biro, strokeWidth: .9 }, 2.05);
+
+AB.alzati($('#sala'), { y: -6, s: 1.02 });
+$('#trama').textContent = `const FOLLOW = 0.1;            /* how much of the way to the scroll the ribbon covers every sixtieth of a second */
+const RUSH = 140;              /* how many pixels behind the scroll the ribbon must be to count as full speed */
+const FIELD = 53.4;            /* the camera's field of view, in degrees */
+const DEPTH = 0.2;             /* how deep the S goes, as a share of half the page's width */
+const SURGE = 1.1;             /* how much deeper it gets at full speed */
+const SPAN = 1.15;             /* how much of the S fits across the page */
+const SHIFT = -0.2;            /* slides the S along: negative brings the near bulge in from the left */
+const BANK = -0.16;            /* how far the ribbon leans into its own slope, radians at the steepest point */
+const WRING = 1.8;             /* at full speed the two ends twist opposite ways, in radians */
+const INTRO = { load: 1.4, flight: 1.5, stagger: 0.05, sides: 1.25 };   /* seconds of the entrance */`;
+
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .08 }, .5)
+  .from('#striscia', { x: -820, duration: 1.2, ease: 'expo.out' }, .6)
+  .from(fotogrammi, { opacity: 0, duration: .4, stagger: .08 }, 1.0)
+  .from('#sala', { y: 60, rotation: -8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.3)
+  .from('#manopole', { y: 60, rotation: 8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.45)
+  .from('#trama', { autoAlpha: 0, duration: 1.4 }, 1.0);
+});
+</script>
+</body>
+</html>

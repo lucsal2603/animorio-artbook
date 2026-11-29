@@ -155,7 +155,8 @@
   function aggiorna() {
     const sx = sinistra(), dx = destra();
     const nomi = [sx && typeof sx.contenuto === 'number' ? P[sx.contenuto][1] : null, dx && typeof dx.contenuto === 'number' && dx.contenuto > 0 ? P[dx.contenuto][1] : null].filter(Boolean);
-    $('#nome').innerHTML = g === 0 ? 'Cover' : `<b>The mark</b> &middot; ${nomi.join(' &middot; ')}`;
+    const capitolo = [dx, sx].map((y) => (y && typeof y.contenuto === 'number' ? P[y.contenuto][3] : '')).find(Boolean) || '';
+    $('#nome').innerHTML = g === 0 ? 'Cover' : `<b>${capitolo}</b> &middot; ${nomi.join(' &middot; ')}`;
     $('[data-vai="-1"]').setAttribute('aria-disabled', String(g === 0));
     $('[data-vai="1"]').setAttribute('aria-disabled', String(g >= MAXG));
     const qui = dx && typeof dx.contenuto === 'number' && dx.contenuto > 0 ? dx.contenuto : sx && typeof sx.contenuto === 'number' ? sx.contenuto : 0;

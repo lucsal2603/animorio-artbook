@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink that reveals · The library · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.pagina { background: #f3f1ec; }
+.demo { position: absolute; inset: 0; width: 794px; height: 1104px; border: 0; display: block; background: #f3f1ec; }
+.poster { position: absolute; inset: 0; background: #f3f1ec url(../immagini/inchiostro-1.webp) center / 140% auto no-repeat; }
+.etichetta-demo { right: 34px; bottom: 34px; width: 290px; padding: 14px 16px 12px; transform: rotate(1.6deg); color: var(--inchiostro); z-index: 20; }
+.etichetta-demo h2 { font-size: 22px; font-weight: 720; font-stretch: 116%; letter-spacing: -.035em; line-height: 1; }
+.etichetta-demo p { font-size: 9.4px; line-height: 1.45; color: #4a4640; margin-top: 6px; }
+.etichetta-demo .fam { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+.etichetta-demo .fam span { font-size: 8px; font-weight: 620; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(20,18,16,.25); }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="poster" id="poster"></div>
+  <iframe class="demo" id="demo" title="Ink that reveals, live" data-tieni></iframe>
+  <div class="foglietto etichetta-demo" id="etichetta">
+    <h2>Ink that reveals</h2>
+    <p>Live, the real demo from the library. Pass over the paper like a wet brush. Leave it alone for a moment and a ghost brush paints a slow figure of eight by itself.</p>
+    <div class="fam"><span>WebGL</span><span>Hover</span><span>Top</span></div>
+  </div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, FERMO, penne } = AB;
+const demo = $('#demo');
+const accendi = () => { if (!demo.src) demo.src = '../../demo/inchiostro-che-scopre/'; };
+demo.addEventListener('load', () => gsap.to('#poster', { autoAlpha: 0, duration: .6, delay: .2 }));
+const f = AB.foglio('sopra', true);
+f.nota(470, 150, 'brush here', 'pennarello', 4, 1.2, 22);
+f.freccia([[520, 190], [500, 240], [460, 300]], penne.marcatore, 1.3);
+AB.alzati($('#etichetta'), { y: -6, s: 1.03 });
+tl.from('#etichetta', { y: 60, rotation: -8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, .6);
+if (FERMO) accendi();
+return { via: accendi, ridotto: accendi };
+});
+</script>
+</body>
+</html>

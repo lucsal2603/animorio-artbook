@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the ink works · The library · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 36px; top: 96px; font-size: 84px; }
+.titolo .giu { padding-left: 54px; }
+.testo { left: 40px; top: 300px; width: 330px; }
+.provini { left: 410px; top: 300px; width: 350px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.provini figure { position: relative; background: #f7f3ea; padding: 5px 5px 0; box-shadow: 0 1px 1px rgba(40,25,5,.16), 0 8px 14px -8px rgba(40,25,5,.45); }
+.provini img { display: block; width: 100%; aspect-ratio: 600 / 413; object-fit: cover; }
+.provini figcaption { font-size: 7.8px; font-weight: 600; padding: 4px 1px 5px; color: #4a4640; }
+.passi { left: 40px; top: 470px; width: 330px; }
+.passo { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(20,18,16,.12); font-size: 9.6px; line-height: 1.42; color: #2a2723; }
+.passo b { font-size: 10px; font-weight: 680; font-stretch: 112%; color: var(--inchiostro); }
+.codice-i { left: 410px; top: 856px; width: 350px; transform: rotate(-1.6deg); font-size: 7.6px; }
+.griglia-f { left: 40px; top: 790px; width: 330px; height: 250px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The library</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>How the</span></span><span class="riga giu"><span>ink works</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>A black word printed on white paper. The pointer passes like a wet brush, the paper turns to ink, and underneath the same word appears, inflated like a silver balloon. A few seconds later the ink withdraws and the paper closes again.</p>
+  </div>
+  <div class="a provini" id="provini"></div>
+  <div class="a passi" id="passi"></div>
+  <svg class="a griglia-f" id="griglia" viewBox="0 0 330 250"></svg>
+  <div class="codice codice-i" id="codice"><span class="c">/* ---- values to change ---- (script.js) */</span>
+GRIGLIA = <span class="n">256</span>;           <span class="c">/* fluid cells on the short side */</span>
+ITERAZIONI = <span class="n">20</span>;         <span class="c">/* pressure steps per frame */</span>
+SPINTA = <span class="n">6</span>;              <span class="c">/* how hard the brush pushes */</span>
+PENNELLO = <span class="n">0.075</span>;        <span class="c">/* brush radius */</span>
+RESTA_VELOCITA = <span class="n">0.962</span>;  <span class="c">/* speed kept every 1/60 s */</span>
+RESTA_INCHIOSTRO = <span class="n">0.988</span>;<span class="c">/* ink kept every 1/60 s */</span>
+RICCIOLI = <span class="n">12</span>;           <span class="c">/* how much it curls */</span>
+SOGLIA = <span class="n">0.5</span>;            <span class="c">/* where the ink turns sharp */</span>
+GONFIO = <span class="n">5</span>;              <span class="c">/* how puffed the silver word is */</span>
+ATTESA_FANTASMA = <span class="n">2500</span>;  <span class="c">/* ms before the ghost brush */</span></div>
+  <div class="a piede" style="left:40px" data-entra>THE LIBRARY</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, el, html, HOVER, RIDOTTO, penne } = AB;
+
+/* ---- sei fotogrammi veri, ripresi in Chromium passando il puntatore sopra la parola ---- */
+const FOTO = [[1, 'paper'], [2, 'the brush arrives'], [3, 'ink, and silver under it'], [4, 'the whole stroke'], [5, 'it curls'], [6, 'still spreading']];
+const provini = FOTO.map(([n, d]) => { const f = html('figure', '', $('#provini'), `<img src="../immagini/inchiostro-${n}.webp" alt="${d}" draggable="false"><figcaption>${d}</figcaption>`); AB.alzati(f, { y: -5, s: 1.04 }); return f; });
+provini.forEach((f, i) => gsap.set(f, { rotation: [-1, .8, -.4, 1.1, -.9, .5][i] }));
+
+/* ---- i passi del fluido, dal commento in testa a script.js ---- */
+const PASSI = [
+  ['Push', 'The pointer pushes the velocity of the fluid and pours colour, on a WebGL2 grid.'],
+  ['Carry', 'The velocity carries the colour along, and curls it into eddies.'],
+  ['Hold', 'Pressure keeps the fluid from compressing, twenty steps every frame.'],
+  ['Fade', 'Every frame, velocity and colour fade a little: the paper closes again.'],
+  ['Cut', 'A threshold turns the soft ink into a sharp edge.'],
+  ['Silver', 'The puffed word is a blurred height map: its slopes give normals, and the normals reflect a horizon like metal.'],
+];
+const passi = PASSI.map(([t, d]) => html('div', 'passo', $('#passi'), `<b>${t}</b><span>${d}</span>`));
+
+/* ---- lo schizzo della griglia del fluido: celle, frecce della velocità, il pennello ---- */
+const g = $('#griglia'); const rc = rough.svg(g);
+const tratti = [];
+for (let i = 0; i <= 10; i++) { tratti.push(rc.line(10 + i * 28, 20, 10 + i * 28, 230, { ...penne.matita, strokeWidth: .3, roughness: .4, seed: i })); }
+for (let j = 0; j <= 7; j++) { tratti.push(rc.line(10, 20 + j * 30, 290, 20 + j * 30, { ...penne.matita, strokeWidth: .3, roughness: .4, seed: 20 + j })); }
+const frecce = [];
+for (let i = 0; i < 10; i++) for (let j = 0; j < 7; j++) {
+  const cx = 24 + i * 28, cy = 35 + j * 30, dx = cx - 150, dy = cy - 125, d = Math.hypot(dx, dy) || 1;
+  const a = Math.atan2(dy, dx) + Math.PI / 2, l = Math.max(2, 14 - d / 12);
+  frecce.push(el('line', { x1: cx, y1: cy, x2: cx + Math.cos(a) * l, y2: cy + Math.sin(a) * l, stroke: '#3a35d6', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, g));
+}
+tratti.push(rc.circle(150, 125, 60, { ...penne.marcatore, strokeWidth: 1.6, seed: 31 }));
+tratti.forEach((t) => g.appendChild(t));
+const f = AB.foglio('sopra', true);
+f.nota(40, 760, 'the grid: 256 cells on the short side', 'pennarello', -2, 2.2, 18);
+f.nota(300, 1004, 'the brush, and the curl around it', 'penna', 1.5, 2.6, 16);
+/* in hover le frecce girano come il fluido */
+const giro = gsap.timeline({ paused: true, repeat: -1 });
+frecce.forEach((fr, k) => giro.to(fr, { rotation: 360, svgOrigin: `${fr.getAttribute('x1')} ${fr.getAttribute('y1')}`, duration: 3 + (k % 5) * .4, ease: 'none' }, 0));
+if (HOVER && !RIDOTTO) { g.addEventListener('pointerenter', () => giro.play()); g.addEventListener('pointerleave', () => giro.pause()); }
+
+AB.alzati($('#codice'), { y: -6, s: 1.03 });
+tratti.forEach((t, i) => t.querySelectorAll('path').forEach((p) => { const L = Math.ceil(p.getTotalLength()) + 1; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; tl.to(p, { strokeDashoffset: 0, duration: .5, ease: 'power1.inOut' }, 1.4 + i * .02); }));
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, .5)
+  .from(provini, { y: 40, scale: 1.08, autoAlpha: 0, duration: .8, ease: 'back.out(1.6)', stagger: .07 }, .7)
+  .from(passi, { x: -16, autoAlpha: 0, duration: .6, stagger: .07 }, 1.0)
+  .from(frecce, { scale: 0, transformOrigin: '0% 50%', duration: .4, stagger: { each: .006, from: 'center' } }, 2.0)
+  .from('#codice', { y: 60, rotation: -8, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.5);
+});
+</script>
+</body>
+</html>

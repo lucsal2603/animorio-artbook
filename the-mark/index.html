@@ -97,7 +97,7 @@ AB.avvia((tl) => {
   /* ---- l'indice ---- */
   const indice = $('#indice');
   const verso = '<svg viewBox="0 0 14 14"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  AB.PAGINE.slice(2).forEach(([p, nome], i) => {
+  AB.PAGINE.slice(2).filter((x) => x[3] === 'The mark').forEach(([p, nome], i) => {
     const a = html('a', '', indice, `<span>${nome}</span>${verso}`);
     a.href = AB.RADICE + p;
     a.addEventListener('click', (e) => { e.preventDefault(); AB.vaiA(i + 2); });
