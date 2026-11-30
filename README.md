@@ -22,6 +22,18 @@ The Art of Digital Motion. An animated digital artbook: every page enters like t
 
 The two live demos are copies of the library's own (`demo/`); frames and posters are in `the-library/immagini/`.
 
+## The components (chapter)
+
+- `the-components/` and `six-departments/`: the twelve most loved components pinned up on black, and the six departments with symbols that move.
+- `on-the-bench/` and `how-they-move/`: the notched tab bar and the button menu, live, and their real frames.
+- `how-the-card-turns/` and `the-card-and-the-ticket/`: the holographic card and the ticket to tear, frames and live.
+
+## The journal (chapter)
+
+- `the-journal/` and `how-we-take-a-site-apart/`: the homes of the sites pinned up, and the method of every article.
+- `hayler/` and `the-column-shutter/`: the site we took the shutter from, its palette and the shutter live.
+- `crav-burgers/` and `the-burger-stack/`: the burger that stacks itself, its palette, its award and the loader live.
+
 `index.html` is the book, open on two pages like a real one: each leaf has a front (a right page) and a back (the left page of the next spread) and turns on the gutter in 3D, with the bend, the light and the shadow on the pages below. Closed, only the cover shows, in the middle; opened, the book slides into place and the endpaper is behind the cover. Turn a page with the arrows, the keys, a click on its corner, or by taking the page and dragging it: the leaf follows the hand, and let go halfway it finishes turning or falls back. The book fits the screen and zooms (scroll, pinch, double-click, + and -); `#the-letters` opens it on that spread. Some spreads share something across the gutter (`comune/ponti.js`): the loader's light and the gem's flight on Born in the dark and The letters, the site's staircase under The shutter and Three skins. A page opened on its own goes to the book; add `?fermo` for the still version, ready to print (210 x 292 mm).
 
 `comune/` holds what the pages share: `pagine.js` (the order and the leaves), `ponti.js` (what crosses the gutter), `libro.js` (the book: fit, zoom, turning), `artbook.css`, `artbook.js` (each page: waiting for its turn, hand drawing with Rough.js, the real mark), fonts and libraries.

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The ticket to tear</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/league-gothic@5.3.0/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/azeret-mono@5.3.0/index.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- the ticket to tear: pulling the stub, the perforation gives way from the top and the stub opens round the
+         tear; torn off, it flies out of the hand and falls, and the ticket is stamped -->
+    <section class="entry" aria-label="Concert ticket" data-entry data-autoclic>
+      <div class="ticket" data-ticket>
+        <div class="ticket__body" data-body>
+          <svg class="paper" aria-hidden="true" data-paper-body></svg>
+          <div class="ticket__main">
+            <p class="ticket__kind">Open-air concert</p>
+            <h2 class="ticket__title">Stars over the vineyard</h2>
+            <dl class="ticket__facts">
+              <div><dt>Date</dt><dd>Sat 12 July</dd></div>
+              <div><dt>Doors</dt><dd>21:30</dd></div>
+              <div><dt>Gate</dt><dd>B</dd></div>
+              <div><dt>Seat</dt><dd>F 14</dd></div>
+            </dl>
+          </div>
+          <p class="stamp" aria-hidden="true" data-stamp>Admitted</p>
+        </div>
+        <!-- the stub in two layers: what still holds, and the flap already torn, which opens round the tear -->
+        <div class="ticket__stub" data-stub>
+          <div class="stub__layer" data-rest>
+            <svg class="paper" aria-hidden="true" data-paper-rest></svg>
+            <div class="ticket__side">
+              <p class="ticket__admit">Admit one</p>
+              <p class="ticket__seat">F14</p>
+              <svg class="ticket__code" viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true" data-code></svg>
+            </div>
+          </div>
+          <div class="stub__layer" aria-hidden="true" data-flap></div>
+        </div>
+      </div>
+      <div class="entry__row">
+        <p class="entry__hint" data-hint>Pull the stub to tear it off</p>
+        <button class="entry__act" type="button" data-act>Tear the stub</button>
+      </div>
+      <p class="sr" aria-live="polite" data-live></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

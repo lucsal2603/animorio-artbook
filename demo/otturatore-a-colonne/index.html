@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otturatore a colonne</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/mona-sans@5.3.0/standard.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="testata">
+    <span class="marchio">Studio</span>
+    <nav class="voci" aria-label="Pagine">
+      <button type="button" class="voce" data-vai="lavori" aria-current="page">Lavori</button>
+      <button type="button" class="voce" data-vai="studio" data-autoclic>Chi siamo</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="pagina pagina--lavori" data-pagina="lavori">
+      <p class="sopra">Pagina uno</p>
+      <h1 class="titolo">Lavori scelti</h1>
+      <p class="testo">Clicca «Chi siamo»: l'otturatore cade a colonne, la pagina cambia sotto, poi le colonne risalgono a scalinata.</p>
+    </section>
+    <section class="pagina pagina--studio" data-pagina="studio" hidden>
+      <p class="sopra">Pagina due</p>
+      <h1 class="titolo">Chi siamo</h1>
+      <p class="testo">La stessa mossa serve per il caricamento iniziale e per ogni passaggio fra pagine: chi guarda la riconosce e il sito sembra uno solo.</p>
+    </section>
+  </main>
+
+  <!-- l'otturatore: quattro colonne di larghezze diverse -->
+  <div class="otturatore" aria-hidden="true">
+    <span style="--f: 22"></span><span style="--f: 18"></span><span style="--f: 38"></span><span style="--f: 22"></span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

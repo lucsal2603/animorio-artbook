@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The column shutter · The journal · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 80px; text-align: right; }
+.testo { left: 40px; top: 300px; width: 330px; }
+.vetrino { position: absolute; left: 400px; top: 300px; width: 358px; padding: 7px 7px 0; background: #f7f3ea; box-shadow: 0 2px 2px rgba(40,25,5,.14), 0 18px 30px -14px rgba(40,25,5,.5); }
+.vetrino iframe { display: block; width: 344px; height: 300px; border: 0; background: #eef3ef; }
+.vetrino .poster { position: absolute; left: 7px; top: 7px; width: 344px; height: 300px; background: center / cover no-repeat; pointer-events: none; }
+.vetrino figcaption { display: flex; justify-content: space-between; padding: 6px 2px 7px; font-size: 9px; font-weight: 640; }
+.vetrino figcaption span { font-weight: 500; color: #6b665e; }
+.fila { position: absolute; left: 0; top: 680px; width: 794px; height: 168px; background: #16130f; }
+.fila .f { position: absolute; top: 18px; width: 180px; height: 134px; background: center / cover no-repeat #fff; }
+.fila small { position: absolute; top: 152px; font-size: 7.6px; font-weight: 620; color: rgba(236,228,214,.75); }
+.fila i { position: absolute; width: 8px; height: 6px; border-radius: 1.4px; background: #ece4d6; opacity: .85; }
+.vai { left: 40px; top: 900px; display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--inchiostro); color: var(--carta);
+  font: 640 12px 'Mona Sans', sans-serif; cursor: pointer; transition: transform .4s var(--elastico); z-index: 16; }
+.vai svg { width: 14px; height: 14px; transition: transform .6s var(--elastico); }
+@media (hover: hover) { .vai:hover { transform: scale(1.05); } .vai:hover svg { transform: translateX(-3px) rotate(-14deg); } }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>The journal</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The column</span></span><span class="riga"><span>shutter</span></span></h1>
+  <div class="a testo" id="testo">
+    <p>On load Hayler's screen is full of colour, split into four columns: two narrow, one wide, one narrow. When the page is ready they pull away, but not in a row: the widest first, then the first, the fourth, the second. For a moment the edge is an uneven staircase.</p>
+    <p>We rebuilt it for the article. Then it became the shutter of every Animorio page, in petrol instead of lilac.</p>
+  </div>
+  <figure class="vetrino" id="vetrino" data-tieni><iframe id="d1" title="Column shutter, live"></iframe><div class="poster" style="background-image:url(../immagini/ott-1.webp)"></div><figcaption>Column shutter <span>Transitions</span></figcaption></figure>
+  <div class="fila" id="fila"></div>
+  <button class="a vai" id="vai" type="button" data-tieni><svg viewBox="0 0 14 14"><path d="M12 7H2M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>See it in chapter one</button>
+  <div class="a piede" style="left:40px" data-entra>THE JOURNAL</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, FERMO, penne } = AB;
+const fr = $('#d1');
+const accendi = () => { if (!fr.src) { fr.src = '../../demo/otturatore-a-colonne/'; fr.addEventListener('load', () => gsap.to('.vetrino .poster', { autoAlpha: 0, duration: .5, delay: .3 })); } };
+const st = $('#fila');
+for (let x = 8; x < 794; x += 17) [5, 158].forEach((y) => { const i = html('i', '', st); i.style.left = x + 'px'; i.style.top = y + 'px'; });
+const fot = [[1, 'a page'], [3, 'the click'], [4, 'the columns fall'], [5, 'closed']].map(([n, t], k) => {
+  const d = html('div', 'f', st); d.style.left = (16 + k * 194) + 'px'; d.style.backgroundImage = `url(../immagini/ott-${n}.webp)`;
+  const s = html('small', '', st, t); s.style.left = (18 + k * 194) + 'px'; return d;
+});
+/* torna alla pagina dell'otturatore nel primo capitolo */
+$('#vai').addEventListener('click', () => AB.vaiA(4));
+const f = AB.foglio('sopra', true);
+f.nota(420, 640, 'press Chi siamo inside', 'pennarello', -2, 1.8, 18);
+f.nota(300, 912, 'the same four columns, our timings', 'penna', 1, 2.4, 16);
+AB.alzati($('#vetrino'), { y: -4, s: 1.02 });
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9, stagger: .1 }, .5)
+  .from('#vetrino', { y: 60, rotation: 4, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, .6)
+  .from('#fila', { x: 820, duration: 1.2, ease: 'expo.out' }, .9)
+  .from(fot, { opacity: 0, duration: .4, stagger: .07 }, 1.3)
+  .from('#vai', { y: 20, autoAlpha: 0, duration: .7, ease: 'back.out(2)' }, 1.6);
+if (FERMO) accendi();
+return { via: accendi, ridotto: accendi };
+});
+</script>
+</body>
+</html>

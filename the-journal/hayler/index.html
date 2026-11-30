@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hayler · The journal · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.pagina { background: #f7f7f7; }
+.titolo { left: 36px; top: 96px; font-size: 120px; }
+.sotto { left: 40px; top: 232px; width: 380px; font-size: 13px; font-weight: 560; font-stretch: 108%; line-height: 1.3; }
+.sotto small { display: block; margin-top: 6px; font-size: 9.6px; font-weight: 500; color: #6b665e; }
+.casa { left: 36px; top: 300px; width: 722px; padding: 7px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.1), 0 22px 34px -16px rgba(0,0,0,.45); }
+.casa img { display: block; width: 100%; }
+.casa .nastro { top: -10px; width: 96px; height: 20px; }
+.colori { left: 36px; top: 790px; display: flex; gap: 10px; }
+.colore { width: 132px; padding: 5px 5px 7px; background: #fff; box-shadow: 0 1px 1px rgba(0,0,0,.1), 0 8px 14px -8px rgba(0,0,0,.35); cursor: copy; }
+.colore i { display: block; height: 64px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.colore b { display: block; margin-top: 5px; font: 600 8px 'JetBrains Mono', monospace; }
+.colore small { display: block; font-size: 7.8px; line-height: 1.3; color: #6b665e; margin-top: 2px; }
+.demo-file { left: 36px; top: 948px; display: flex; gap: 8px; }
+.demo-file figure { width: 136px; background: #fff; padding: 4px 4px 0; box-shadow: 0 6px 12px -8px rgba(0,0,0,.4); }
+.demo-file img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.demo-file figcaption { font-size: 7.4px; font-weight: 620; padding: 3px 1px 4px; white-space: nowrap; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The journal</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Hayler</span></span></h1>
+  <div class="a sotto" id="sotto">One gesture for the whole site.<small>A template by Clapat, taken apart on 26 September 2026.</small></div>
+  <div class="a casa" id="casa"><img src="../immagini/casa-hayler.webp" alt="Hayler, the home" draggable="false"><div class="nastro" style="left:40px"></div><div class="nastro" style="right:40px;transform:rotate(4deg)"></div></div>
+  <div class="a colori" id="colori"></div>
+  <div class="a demo-file" id="demo"></div>
+  <div class="a piede" style="left:40px" data-entra>THE JOURNAL</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, penne } = AB;
+/* la palette di Hayler: src/data/siti.ts */
+const COL = [['#F7F7F7', 'page background'], ['#000000', 'text and black interludes'], ['#0C0C0C', 'menu and footer'], ['#B880FF', 'loader and transition lilac'], ['#FFFFFF', 'text on black']];
+const col = COL.map(([h, n], i) => { const c = html('div', 'colore', $('#colori'), `<i style="background:${h}"></i><b>${h}</b><small>${n}</small>`); gsap.set(c, { rotation: [-1.5, 1, -.6, 1.8, -1][i] }); AB.alzati(c, { y: -8, s: 1.05 });
+  c.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(h).catch(() => {}); const b = c.querySelector('b'); b.textContent = 'copied'; setTimeout(() => { b.textContent = h; }, 1000); }); return c; });
+/* le cinque demo rifatte per l'articolo */
+const DEMO = [['otturatore-a-colonne', 'Column shutter'], ['tamburo-di-voci', 'Rolling list drum'], ['nastro-che-accelera', 'Speeding marquee'], ['persiane-sulle-immagini', 'Blinds over images'], ['parole-che-si-fondono', 'Melting words']];
+const demo = DEMO.map(([id, n]) => { const d = html('figure', '', $('#demo'), `<img src="../immagini/demo-${id}.webp" alt="${n}" draggable="false"><figcaption>${n}</figcaption>`); AB.alzati(d, { y: -6, s: 1.06 }); return d; });
+const f = AB.foglio('sopra', true);
+f.nota(470, 760, 'we left the lilac', 'pennarello', -2, 2.2, 19);
+f.tratto(f.rc.ellipse(479, 822, 146, 92, { ...penne.marcatore, strokeWidth: 1.5, roughness: 1.8 }), 2.3);
+f.nota(470, 920, 'five moments, rebuilt from scratch', 'penna', -1, 2.5, 16);
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1 }, .2)
+  .from('#sotto', { y: 14, autoAlpha: 0, duration: .8 }, .5)
+  .from('#casa', { y: 60, rotation: -6, scale: 1.04, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.3)' }, .6)
+  .from('#casa .nastro', { scaleX: 0, duration: .35, stagger: .1 }, 1.4)
+  .from(col, { y: 40, autoAlpha: 0, duration: .7, ease: 'back.out(1.8)', stagger: .07 }, 1.2)
+  .from(demo, { y: 30, autoAlpha: 0, duration: .6, stagger: .06 }, 1.5);
+});
+</script>
+</body>
+</html>

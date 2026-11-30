@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On the bench · The components · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 36px; top: 96px; font-size: 88px; }
+.titolo .giu { padding-left: 52px; }
+.testo { left: 470px; top: 112px; width: 284px; }
+.vetrino { position: absolute; left: 36px; width: 722px; padding: 8px 8px 0; background: #f7f3ea; box-shadow: 0 2px 2px rgba(40,25,5,.14), 0 18px 30px -14px rgba(40,25,5,.5); }
+.vetrino iframe { display: block; width: 706px; border: 0; }
+.vetrino figcaption { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 2px 8px; font-size: 9px; font-weight: 640; font-stretch: 110%; }
+.vetrino figcaption span { font-weight: 500; color: #6b665e; }
+.v1 { top: 300px; } .v1 iframe { height: 230px; background: #fff; }
+.v2 { top: 600px; } .v2 iframe { height: 380px; background: #fff; }
+.vetrino .poster { position: absolute; left: 8px; top: 8px; width: 706px; background: center / cover no-repeat; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The components</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>On the</span></span><span class="riga giu"><span>bench</span></span></h1>
+  <div class="a testo" id="testo"><p>The two most loved menus, live. Choose a tab on the bar: the notch and the coral disc slide there on a spring. Press Menu: a black circle grows out of the button until it covers everything.</p></div>
+  <figure class="vetrino v1" id="v1" data-tieni><iframe id="d1" title="The notched tab bar, live"></iframe><div class="poster" style="height:230px;background-image:url(../immagini/tacca-1.webp)"></div><figcaption>The notched tab bar <span>Menus &middot; Top</span></figcaption></figure>
+  <figure class="vetrino v2" id="v2" data-tieni><iframe id="d2" title="Button menu, live"></iframe><div class="poster" style="height:380px;background-image:url(../immagini/menu-1.webp)"></div><figcaption>Button menu <span>Menus &middot; Top</span></figcaption></figure>
+  <div class="a piede" style="left:40px" data-entra>THE COMPONENTS</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, $$, FERMO, penne } = AB;
+const accendi = () => {
+  [['#d1', 'barra-con-la-tacca'], ['#d2', 'menu-dal-pulsante']].forEach(([s, d]) => { const fr = $(s); if (!fr.src) { fr.src = `../../demo/${d}/`; fr.addEventListener('load', () => gsap.to(fr.nextElementSibling, { autoAlpha: 0, duration: .5, delay: .3 })); } });
+};
+const f = AB.foglio('sopra', true);
+f.nota(560, 268, 'try it', 'pennarello', -3, 1.6, 21);
+f.freccia([[620, 290], [600, 330], [560, 380]], penne.marcatore, 1.7);
+f.nota(560, 566, 'and this one', 'pennarello', 2, 1.9, 21);
+f.freccia([[640, 592], [660, 620], [688, 640]], penne.marcatore, 2.0);
+$$('.vetrino').forEach((v) => AB.alzati(v, { y: -4, s: 1.01 }));
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, .5)
+  .from('.vetrino', { y: 60, autoAlpha: 0, rotation: (i) => (i ? 3 : -3), duration: 1.0, ease: 'back.out(1.4)', stagger: .15 }, .7);
+if (FERMO) accendi();
+return { via: accendi, ridotto: accendi };
+});
+</script>
+</body>
+</html>

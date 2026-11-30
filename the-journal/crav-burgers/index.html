@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crav Burgers · The journal · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.pagina { background: #f5e3cd; }
+.titolo { left: 36px; top: 96px; font-size: 104px; color: #f91814; }
+.titolo .giu { padding-left: 46px; }
+.sotto { left: 470px; top: 116px; width: 284px; font-size: 13px; font-weight: 560; font-stretch: 108%; line-height: 1.3; color: #4c0016; }
+.sotto small { display: block; margin-top: 6px; font-size: 9.6px; font-weight: 500; color: #7a4a3a; }
+.premio { left: 470px; top: 200px; width: 230px; padding: 12px 14px; border: 1.5px solid #4c0016; border-radius: 999px; color: #4c0016; font-size: 10px; font-weight: 640; text-align: center; transform: rotate(-4deg); }
+.premio b { display: block; font-size: 22px; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.casa { left: 36px; top: 300px; width: 722px; padding: 7px; background: #fff; box-shadow: 0 2px 2px rgba(76,0,22,.12), 0 22px 34px -16px rgba(76,0,22,.45); }
+.casa img { display: block; width: 100%; }
+.casa .nastro { top: -10px; width: 96px; height: 20px; }
+.colori { left: 36px; top: 790px; display: flex; gap: 8px; }
+.colore { width: 112px; padding: 5px 5px 7px; background: #fffaf3; box-shadow: 0 8px 14px -8px rgba(76,0,22,.4); cursor: copy; }
+.colore i { display: block; height: 56px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.colore b { display: block; margin-top: 5px; font: 600 8px 'JetBrains Mono', monospace; }
+.colore small { display: block; font-size: 7.4px; line-height: 1.3; color: #7a4a3a; margin-top: 2px; }
+.demo-file { left: 36px; top: 940px; display: flex; gap: 10px; }
+.demo-file figure { width: 160px; background: #fffaf3; padding: 4px 4px 0; box-shadow: 0 6px 12px -8px rgba(76,0,22,.4); }
+.demo-file img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.demo-file figcaption { font-size: 7.6px; font-weight: 620; padding: 3px 1px 4px; white-space: nowrap; }
+.piede { color: #4c0016; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="a testa" style="color:#4c0016" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px;color:#4c0016" data-entra>The journal</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Crav</span></span><span class="riga giu"><span>Burgers</span></span></h1>
+  <div class="a sotto" id="sotto">The burger that stacks itself, the ingredient rope and the juggling footer.<small>By Anyflow, Vasav Prajapati, Pritam Das and Gaurav Verma.</small></div>
+  <div class="a premio" id="premio">Site of the Day, Awwwards<b>7.25</b>13 June 2026</div>
+  <div class="a casa" id="casa"><img src="../immagini/casa-crav.webp" alt="Crav Burgers, the home" draggable="false"><div class="nastro" style="left:40px;transform:rotate(-3deg)"></div><div class="nastro" style="right:40px"></div></div>
+  <div class="a colori" id="colori"></div>
+  <div class="a demo-file" id="demo"></div>
+  <div class="a piede" style="left:40px" data-entra>THE JOURNAL</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, penne } = AB;
+/* la palette e il voto di Crav: src/data/siti.ts */
+const COL = [['#F5E3CD', 'the baking-paper beige of the pages'], ['#F91814', 'the tomato red of the headings and the loader'], ['#FFD750', 'the mustard of the bar and the crumbs'],
+  ['#EF6F2E', 'the orange of the bun and the second curtain'], ['#4C0016', 'the burgundy of the outlines and the last curtain'], ['#1B1B1B', 'the black of the text']];
+const col = COL.map(([h, n], i) => { const c = html('div', 'colore', $('#colori'), `<i style="background:${h}"></i><b>${h}</b><small>${n}</small>`); gsap.set(c, { rotation: [1.4, -1, .6, -1.6, 1, -.5][i] }); AB.alzati(c, { y: -8, s: 1.05 });
+  c.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(h).catch(() => {}); const b = c.querySelector('b'); b.textContent = 'copied'; setTimeout(() => { b.textContent = h; }, 1000); }); return c; });
+const DEMO = [['hamburger-che-si-impila', 'Burger stack loader'], ['corda-degli-ingredienti', 'Ingredient cursor trail'], ['piede-degli-ingredienti-in-aria', 'Floating ingredient footer']];
+const demo = DEMO.map(([id, n]) => { const d = html('figure', '', $('#demo'), `<img src="../immagini/demo-${id}.webp" alt="${n}" draggable="false"><figcaption>${n}</figcaption>`); AB.alzati(d, { y: -6, s: 1.06 }); return d; });
+const f = AB.foglio('sopra', true);
+f.nota(560, 960, 'three moments, our own kitchen', 'pennarello', -3, 2.4, 18, '#c2410c');
+gsap.set('#premio', { rotation: -4 });
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#sotto', { y: 14, autoAlpha: 0, duration: .8 }, .5)
+  .from('#premio', { scale: 1.6, rotation: -20, autoAlpha: 0, duration: .6, ease: 'back.out(2.4)' }, 1.0)
+  .from('#casa', { y: 60, rotation: 6, scale: 1.04, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.3)' }, .6)
+  .from('#casa .nastro', { scaleX: 0, duration: .35, stagger: .1 }, 1.4)
+  .from(col, { y: 40, autoAlpha: 0, duration: .7, ease: 'back.out(1.8)', stagger: .07 }, 1.2)
+  .from(demo, { y: 30, autoAlpha: 0, duration: .6, stagger: .08 }, 1.6);
+});
+</script>
+</body>
+</html>

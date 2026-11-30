@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we take a site apart · The journal · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 78px; text-align: right; }
+.passi { left: 40px; top: 440px; width: 360px; }
+.passo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(20,18,16,.14); font-size: 9.8px; line-height: 1.45; color: #2a2723; cursor: default; }
+.passo b { font-size: 11px; font-weight: 700; font-stretch: 112%; color: var(--inchiostro); transition: font-stretch .6s var(--elastico); }
+@media (hover: hover) { .passo:hover b { font-stretch: 125%; } }
+.anatomia { left: 430px; top: 430px; width: 330px; height: 560px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>The journal</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>How we take</span></span><span class="riga"><span>a site apart</span></span></h1>
+  <div class="a passi" id="passi"></div>
+  <svg class="a anatomia" id="anatomia" viewBox="0 0 330 560"></svg>
+  <div class="a piede" style="left:40px" data-entra>THE JOURNAL</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, el, html, penne } = AB;
+/* il metodo del giornale, com'è scritto nelle regole del progetto */
+const PASSI = [
+  ['Read the code', 'Every fact comes from the public code of the site: the libraries, the curves, the timings. A draft written from memory gets things wrong.'],
+  ['Three moments', 'At most three, each rebuilt from scratch in the library, with texts, brands and pictures of our own. The demos never talk about the subject of the site.'],
+  ['Its colours', 'The palette of the home, from the site’s stylesheet or our research notes, each colour with its job.'],
+  ['Only what is written', 'Scores only as they appear on the award page, Awwwards, FWA or CSSDA. Averages that are not written there stay out.'],
+  ['Two languages', 'Every article in Italian and in English.'],
+  ['Read it again', 'Before it goes out, every sentence is checked against the code once more.'],
+];
+const passi = PASSI.map(([t, d]) => html('div', 'passo', $('#passi'), `<b>${t}</b><span>${d}</span>`));
+/* l'anatomia di un articolo, a matita */
+const s = $('#anatomia'); const rc = rough.svg(s); const m = { ...penne.matita, roughness: 1, seed: 3 };
+const pezzi = [
+  [rc.rectangle(10, 20, 310, 90, { ...m, fill: 'rgba(20,18,16,.08)', fillStyle: 'hachure', hachureGap: 5 }), 'the home, as it looked that day', 10, 4],
+  [rc.rectangle(10, 128, 310, 36, m), 'title, then what is underneath: the stack', 10, 168],
+  [rc.rectangle(10, 200, 96, 70, { ...m, fill: 'rgba(242,106,31,.45)', fillStyle: 'hachure', hachureGap: 4 }), '', 0, 0],
+  [rc.rectangle(117, 200, 96, 70, { ...m, fill: 'rgba(242,106,31,.45)', fillStyle: 'hachure', hachureGap: 4, seed: 5 }), '', 0, 0],
+  [rc.rectangle(224, 200, 96, 70, { ...m, fill: 'rgba(242,106,31,.45)', fillStyle: 'hachure', hachureGap: 4, seed: 6 }), 'three demos, live', 120, 276],
+  [rc.rectangle(10, 310, 310, 26, m), 'the palette', 10, 340],
+  [rc.rectangle(10, 370, 150, 60, m), 'where it stumbles', 10, 434],
+  [rc.rectangle(170, 370, 150, 60, m), 'what we take away', 170, 434],
+];
+const tratti = pezzi.map(([n]) => { s.appendChild(n); return n; });
+const note = pezzi.filter((p) => p[1]).map(([, t, x, y]) => { const fo = el('foreignObject', { x, y, width: 320, height: 30 }, s); const d = html('div', 'penna', fo, t); d.style.display = 'inline-block'; d.style.fontSize = '15px'; return d; });
+const pal = ['#F7F7F7', '#000000', '#B880FF', '#F91814', '#FFD750', '#4C0016'];
+const chip = pal.map((c, i) => el('rect', { x: 14 + i * 50, y: 313, width: 44, height: 20, fill: c, rx: 2 }, s));
+const f = AB.foglio('sopra', true);
+f.nota(430, 400, 'the shape of every article', 'pennarello', -2, 1.6, 19);
+tratti.forEach((t, i) => t.querySelectorAll('path').forEach((p) => { if (p.getAttribute('stroke-dasharray')) return; const L = Math.ceil(p.getTotalLength()) + 1; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; tl.to(p, { strokeDashoffset: 0, duration: .5, ease: 'power1.inOut' }, 1.4 + i * .12); }));
+note.forEach((d, i) => tl.fromTo(d, { clipPath: 'inset(-20% 102% -20% -4%)' }, { clipPath: 'inset(-20% -4% -20% -4%)', duration: .6, ease: 'power1.inOut' }, 1.8 + i * .12));
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .25)
+  .from(passi, { x: -16, autoAlpha: 0, duration: .6, stagger: .08 }, .8)
+  .from(chip, { scaleY: 0, transformOrigin: '50% 100%', duration: .5, ease: 'back.out(2)', stagger: .05 }, 2.3);
+});
+</script>
+</body>
+</html>

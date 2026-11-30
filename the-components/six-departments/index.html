@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six departments · The components · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 100px; text-align: right; }
+.testo { right: 40px; top: 312px; width: 300px; text-align: right; }
+.reparti { left: 34px; top: 440px; width: 726px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; }
+.reparto { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px; background: var(--carta-chiara); box-shadow: 0 1px 1px rgba(60,40,10,.12), 0 8px 16px -8px rgba(60,40,10,.35); cursor: pointer; }
+.reparto svg { width: 64px; height: 64px; overflow: visible; }
+.reparto b { display: block; font-size: 15px; font-weight: 700; font-stretch: 116%; letter-spacing: -.02em; transition: font-stretch .6s var(--elastico); }
+.reparto p { font-size: 9px; line-height: 1.4; color: #4a4640; margin-top: 3px; }
+.reparto small { display: block; font-size: 8px; line-height: 1.5; color: #6b665e; margin-top: 6px; }
+@media (hover: hover) { .reparto:hover b { font-stretch: 125%; } }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>The components</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Six</span></span><span class="riga"><span>departments</span></span></h1>
+  <div class="a testo" id="testo"><p>The families of the components live in six departments, from the things you press to the things that sell. Point at a symbol: it does what its department does.</p></div>
+  <div class="a reparti" id="reparti"></div>
+  <div class="a piede" style="left:40px" data-entra>THE COMPONENTS</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, HOVER, RIDOTTO } = AB;
+/* src/lib/componenti.ts (REPARTI), src/lib/forme-famiglie.ts (le tinte), src/i18n (nomi e frasi in inglese) */
+const TINTE = { caldo: ['#ffd27a', '#ff7a2e'], pesca: ['#ffe0c7', '#ff9a5c'], menta: ['#c8f7ec', '#2fa396'], lilla: ['#e4dbff', '#8c78ff'], burro: ['#fff4c4', '#ffbe3d'], acqua: ['#a9ece0', '#15706a'] };
+const R = [
+  ['Actions', 'caldo', 'Buttons, switches and ratings: the things you press.', 'Buttons, Toggles, Ratings',
+    '<path class="m" d="M20 50h52M54 30l20 20-20 20" fill="none" stroke="url(#G)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'],
+  ['Navigation', 'menta', 'Menus, bars, tabs, step flows and footers: for moving around a site.', 'Menus, Navigation, Tabs, Steppers, Footers, Trees',
+    '<rect class="m" x="14" y="24" width="72" height="12" rx="6" fill="url(#G)"/><rect class="m" x="14" y="44" width="52" height="12" rx="6" fill="url(#G)"/><rect class="m" x="14" y="64" width="62" height="12" rx="6" fill="url(#G)"/>'],
+  ['Forms', 'lilla', 'Fields, sliders, pickers, calendars and search: for typing and choosing.', 'Forms, Sliders, Pickers, Search, Calendars, Counters, Tags, Dials, Drawing',
+    '<rect x="12" y="30" width="76" height="8" rx="4" fill="#e4dbff"/><circle class="m" cx="40" cy="34" r="11" fill="url(#G)"/><rect x="12" y="62" width="76" height="8" rx="4" fill="#e4dbff"/><circle class="m" cx="66" cy="66" r="11" fill="url(#G)"/>'],
+  ['Content', 'pesca', 'Cards, galleries, carousels, lists, tables and charts: for showing things.', 'Cards, Galleries, Carousels, Lists, Tables, Boards, Accordions, Charts, Code, Books, Stories, Avatars, Players, Weather',
+    '<rect class="m" x="30" y="16" width="44" height="58" rx="7" fill="#ffe0c7" transform="rotate(10 52 45)"/><rect class="m" x="22" y="24" width="44" height="58" rx="7" fill="url(#G)"/>'],
+  ['Feedback', 'burro', 'Notifications, dialogs, tooltips, consent, loaders and chat: for talking to whoever uses the site.', 'Notifications, Dialogs, Tooltips, Consent, Loading, Chat',
+    '<g class="m"><path d="M50 14c-16 0-24 12-24 26v16l-8 12h64l-8-12V40c0-14-8-26-24-26Z" fill="url(#G)"/><circle cx="50" cy="78" r="7" fill="#ffbe3d"/></g>'],
+  ['Shop', 'acqua', 'Carts, prices, tickets, countdowns and games: for selling.', 'Carts, Pricing, Tickets, Timers, Games',
+    '<g class="m"><path d="M20 34h60l-6 50H26Z" fill="url(#G)"/><path d="M36 38V30a14 14 0 0 1 28 0v8" fill="none" stroke="#15706a" stroke-width="6" stroke-linecap="round"/></g>'],
+];
+const MOSSE = [
+  (s) => gsap.fromTo(s.querySelector('.m'), { x: 0 }, { keyframes: [{ x: 10, duration: .25, ease: 'power2.out' }, { x: 0, duration: .6, ease: 'elastic.out(1, .4)' }] }),
+  (s) => gsap.fromTo(s.querySelectorAll('.m'), { scaleX: 1 }, { keyframes: [{ scaleX: .3, duration: .2 }, { scaleX: 1, duration: .5, ease: 'back.out(2)' }], transformOrigin: '0% 50%', stagger: .07 }),
+  (s) => { const m = s.querySelectorAll('.m'); gsap.to(m[0], { attr: { cx: 66 }, duration: .5, ease: 'back.out(2)', yoyo: true, repeat: 1 }); gsap.to(m[1], { attr: { cx: 34 }, duration: .5, ease: 'back.out(2)', yoyo: true, repeat: 1 }); },
+  (s) => gsap.fromTo(s.querySelectorAll('.m')[1], { rotation: 0 }, { keyframes: [{ rotation: -14, x: -6, duration: .3 }, { rotation: 0, x: 0, duration: .6, ease: 'elastic.out(1, .45)' }], transformOrigin: '50% 100%' }),
+  (s) => gsap.fromTo(s.querySelector('.m'), { rotation: 0 }, { keyframes: [{ rotation: 16 }, { rotation: -12 }, { rotation: 8 }, { rotation: -4 }, { rotation: 0 }], duration: .8, transformOrigin: '50% 10%' }),
+  (s) => gsap.fromTo(s.querySelector('.m'), { y: 0 }, { keyframes: [{ y: -12, duration: .25, ease: 'power2.out' }, { y: 0, duration: .6, ease: 'bounce.out' }] }),
+];
+const carte = R.map(([nome, tinta, frase, fam, disegno], i) => {
+  const [a, b] = TINTE[tinta];
+  const c = html('div', 'reparto', $('#reparti'), `<svg viewBox="0 0 100 100"><defs><linearGradient id="G" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${disegno.replaceAll('url(#G)', `url(#G${i})`).replace('id="G"', '')}</svg><div><b>${nome}</b><p>${frase}</p><small>${fam}</small></div>`);
+  c.querySelector('linearGradient').id = 'G' + i;
+  gsap.set(c, { rotation: [-1, .8, -.6, 1.1, -.8, .5][i] });
+  const muovi = () => { if (!RIDOTTO) MOSSE[i](c.querySelector('svg')); };
+  if (HOVER) c.addEventListener('pointerenter', muovi); else c.addEventListener('click', muovi);
+  AB.alzati(c, { y: -6, s: 1.02 });
+  return c;
+});
+const f = AB.foglio('sopra', true);
+f.nota(380, 1000, 'one department each, many families inside', 'penna', -1.5, 2.6, 17);
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .25)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, .6)
+  .from(carte, { y: 50, autoAlpha: 0, rotation: (i) => (i % 2 ? 8 : -8), duration: .9, ease: 'back.out(1.5)', stagger: .08 }, .8)
+  .from(carte.map((c) => c.querySelector('svg')), { scale: 0, transformOrigin: '50% 50%', duration: .7, ease: 'back.out(2.2)', stagger: .08 }, 1.1);
+});
+</script>
+</body>
+</html>

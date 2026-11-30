@@ -15,12 +15,26 @@ window.ARTBOOK_PAGINE = [
   ['the-library/how-the-ribbon-works/', 'How the ribbon works', '#ece4d6', 'The library'],
   ['the-library/how-the-ink-works/', 'How the ink works', '#ece4d6', 'The library'],
   ['the-library/ink-that-reveals/', 'Ink that reveals', '#f3f1ec', 'The library'],
+  ['the-components/', 'The components', '#000000', 'The components'],
+  ['the-components/six-departments/', 'Six departments', '#ece4d6', 'The components'],
+  ['the-components/on-the-bench/', 'On the bench', '#ece4d6', 'The components'],
+  ['the-components/how-they-move/', 'How they move', '#ece4d6', 'The components'],
+  ['the-components/how-the-card-turns/', 'How the card turns', '#ece4d6', 'The components'],
+  ['the-components/the-card-and-the-ticket/', 'The card and the ticket', '#ece4d6', 'The components'],
+  ['the-journal/', 'The journal', '#0b0a08', 'The journal'],
+  ['the-journal/how-we-take-a-site-apart/', 'How we take a site apart', '#ece4d6', 'The journal'],
+  ['the-journal/hayler/', 'Hayler', '#f7f7f7', 'The journal'],
+  ['the-journal/the-column-shutter/', 'The column shutter', '#ece4d6', 'The journal'],
+  ['the-journal/crav-burgers/', 'Crav Burgers', '#f5e3cd', 'The journal'],
+  ['the-journal/the-burger-stack/', 'The burger stack', '#ece4d6', 'The journal'],
 ];
 /* I fogli del libro, come in un libro vero: il davanti è una pagina destra, il dietro la pagina sinistra della
    doppia pagina dopo. 'risguardo' è il retro della copertina, petrolio coi rombi stampati.
    Le doppie pagine: [risguardo | The mark], [Born in the dark | The letters], [The shutter | Three skins],
    [Petrol and tungsten | The pill], [The library | Eleven families], [The rearing ribbon | How the ribbon works],
-   [How the ink works | Ink that reveals]. */
+   [How the ink works | Ink that reveals], [The components | Six departments], [On the bench | How they move],
+   [How the card turns | The card and the ticket], [The journal | How we take a site apart],
+   [Hayler | The column shutter], [Crav Burgers | The burger stack]. */
 window.ARTBOOK_FOGLI = [
   { fronte: 0, retro: 'risguardo' },
   { fronte: 1, retro: 2 },
@@ -29,7 +43,13 @@ window.ARTBOOK_FOGLI = [
   { fronte: 7, retro: 8 },
   { fronte: 9, retro: 10 },
   { fronte: 11, retro: 12 },
-  { fronte: 13, retro: 'risguardo' },
+  { fronte: 13, retro: 14 },
+  { fronte: 15, retro: 16 },
+  { fronte: 17, retro: 18 },
+  { fronte: 19, retro: 20 },
+  { fronte: 21, retro: 22 },
+  { fronte: 23, retro: 24 },
+  { fronte: 25, retro: 'risguardo' },
 ];
 /* la doppia pagina in cui sta una pagina: [sinistra, destra] (numeri delle pagine, o 'risguardo') */
 window.ARTBOOK_DOPPIA = (p) => {

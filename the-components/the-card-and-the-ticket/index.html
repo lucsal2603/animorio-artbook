@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The card and the ticket · The components · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 70px; text-align: right; }
+.vetrino { position: absolute; left: 36px; width: 722px; padding: 8px 8px 0; background: #f7f3ea; box-shadow: 0 2px 2px rgba(40,25,5,.14), 0 18px 30px -14px rgba(40,25,5,.5); }
+.vetrino iframe { display: block; width: 706px; border: 0; }
+.vetrino figcaption { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 2px 8px; font-size: 9px; font-weight: 640; font-stretch: 110%; }
+.vetrino figcaption span { font-weight: 500; color: #6b665e; }
+.v1 { top: 290px; } .v1 iframe { height: 440px; background: #000; }
+.v2 { top: 790px; } .v2 iframe { height: 230px; background: #fff; }
+.vetrino .poster { position: absolute; left: 8px; top: 8px; width: 706px; background: center / cover no-repeat; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>The components</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The card</span></span><span class="riga"><span>and the ticket</span></span></h1>
+  <figure class="vetrino v1" id="v1" data-tieni><iframe id="d1" title="The holographic card, live"></iframe><div class="poster" style="height:440px;background-image:url(../immagini/carta-1.webp)"></div><figcaption>The holographic card <span>Cards &middot; Top</span></figcaption></figure>
+  <figure class="vetrino v2" id="v2" data-tieni><iframe id="d2" title="The ticket to tear, live"></iframe><div class="poster" style="height:230px;background-image:url(../immagini/biglietto-1.webp)"></div><figcaption>The ticket to tear <span>Tickets &middot; Top</span></figcaption></figure>
+  <div class="a piede" style="left:40px" data-entra>THE COMPONENTS</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, $$, FERMO, penne } = AB;
+const accendi = () => {
+  [['#d1', 'carta-olografica'], ['#d2', 'biglietto-da-strappare']].forEach(([s, d]) => { const fr = $(s); if (!fr.src) { fr.src = `../../demo/${d}/`; fr.addEventListener('load', () => gsap.to(fr.nextElementSibling, { autoAlpha: 0, duration: .5, delay: .3 })); } });
+};
+const f = AB.foglio('sopra', true);
+f.nota(470, 246, 'tilt it, then press', 'pennarello', -3, 1.6, 21);
+f.nota(470, 752, 'pull the stub', 'pennarello', 2, 1.9, 21);
+f.freccia([[560, 776], [590, 800], [610, 840]], penne.marcatore, 2.0);
+$$('.vetrino').forEach((v) => AB.alzati(v, { y: -4, s: 1.01 }));
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('.vetrino', { y: 60, autoAlpha: 0, rotation: (i) => (i ? -3 : 3), duration: 1.0, ease: 'back.out(1.4)', stagger: .15 }, .6);
+if (FERMO) accendi();
+return { via: accendi, ridotto: accendi };
+});
+</script>
+</body>
+</html>

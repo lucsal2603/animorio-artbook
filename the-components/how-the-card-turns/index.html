@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the card turns · The components · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 36px; top: 96px; font-size: 84px; }
+.titolo .giu { padding-left: 52px; }
+.provini { position: absolute; left: 36px; width: 722px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.provini figure { background: #f7f3ea; padding: 5px 5px 0; box-shadow: 0 1px 1px rgba(40,25,5,.16), 0 8px 14px -8px rgba(40,25,5,.45); }
+.provini img { display: block; width: 100%; aspect-ratio: 560 / 416; object-fit: cover; }
+.provini figcaption { font-size: 7.8px; font-weight: 600; padding: 4px 1px 5px; color: #4a4640; }
+.p1 { top: 330px; } .p2 { top: 640px; }
+.riga-t { position: absolute; left: 40px; width: 714px; font-size: 10.2px; line-height: 1.5; color: #2a2723; }
+.riga-t b { font-weight: 680; }
+.r1 { top: 492px; } .r2 { top: 802px; }
+.testo { left: 470px; top: 112px; width: 284px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The components</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>How the</span></span><span class="riga giu"><span>card turns</span></span></h1>
+  <div class="a testo" id="testo"><p>Two pieces you want to touch. A museum pass that leans towards the pointer on springs and turns over when pressed; a concert ticket whose stub tears the harder you pull. Real frames, filmed with a mouse.</p></div>
+  <div class="provini p1" id="p1"></div>
+  <p class="riga-t r1"><b>The holographic card.</b> Its engraved lines and its title carry a rainbow foil that slides as the card tilts, a glare follows the light, and pressed, the card turns over to the barcode at the door.</p>
+  <div class="provini p2" id="p2"></div>
+  <p class="riga-t r2"><b>The ticket to tear.</b> Pulling the stub, the perforation gives way from the top: the harder the pull, the faster it tears, and the torn flap opens round the point where the paper still holds.</p>
+  <div class="a piede" style="left:40px" data-entra>THE COMPONENTS</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, penne } = AB;
+const fig = [];
+[['#p1', 'carta', ['at rest', 'leaning top left', 'leaning bottom right', 'pressed: turned over']], ['#p2', 'biglietto', ['whole', 'pulling', 'tearing', 'let go']]].forEach(([s, n, d]) => d.forEach((t, k) => {
+  const f = html('figure', '', $(s), `<img src="../immagini/${n}-${k + 1}.webp" alt="${t}" draggable="false"><figcaption>${t}</figcaption>`);
+  gsap.set(f, { rotation: [-1, .7, -.5, 1][k] }); AB.alzati(f, { y: -6, s: 1.05 }); fig.push(f);
+}));
+const f = AB.foglio('sopra', true);
+f.nota(40, 880, 'what they share: a spring under the hand, and something that answers the light', 'penna', -1, 2.2, 17);
+f.tratto(f.rc.ellipse(682, 398, 186, 150, { ...penne.marcatore, strokeWidth: 1.5, roughness: 1.8 }), 2.0);
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, .5)
+  .from(fig, { y: 40, scale: 1.08, autoAlpha: 0, duration: .8, ease: 'back.out(1.6)', stagger: .06 }, .7)
+  .from('.riga-t', { y: 14, autoAlpha: 0, duration: .8, stagger: .2 }, 1.2);
+});
+</script>
+</body>
+</html>

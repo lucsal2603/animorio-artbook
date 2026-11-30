@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The notched tab bar</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/lexend@5.3.0/index.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- the tab bar: a dark bar with a notch cut in its top edge and a coral disc floating in it. Choosing a tab, the
+         notch and the disc slide there on a spring (the notch widens while it runs, the disc dips and squashes),
+         the old icon drops back into the bar and the new one rises into the disc. The bar's shape is drawn by the
+         script -->
+    <nav class="bar" aria-label="Main" data-bar>
+      <svg class="bar__shape" aria-hidden="true" data-shape><path data-path/></svg>
+      <span class="bar__bubble" aria-hidden="true" data-bubble></span>
+      <span class="bar__label" aria-hidden="true" data-label></span>
+      <button class="tab" type="button" data-tab="Home" data-autoclic>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.8l8 6.4V20h-5.6v-5.6H9.6V20H4z"/></svg>
+        <span class="sr">Home</span>
+      </button>
+      <button class="tab" type="button" data-tab="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12zM15 15l4.5 4.5"/></svg>
+        <span class="sr">Search</span>
+      </button>
+      <button class="tab" type="button" data-tab="New">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="sr">New</span>
+      </button>
+      <button class="tab" type="button" data-tab="Saved">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10z"/></svg>
+        <span class="sr">Saved</span>
+      </button>
+      <button class="tab" type="button" data-tab="Profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2zM5 19.5c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5"/></svg>
+        <span class="sr">Profile</span>
+      </button>
+    </nav>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

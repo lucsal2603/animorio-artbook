@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The menu that opens from its button</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/syne@5.3.0/index.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- the button stays above the menu: it opens it and, turned white, closes it -->
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger data-autoclic>
+    <span class="burger__words" aria-hidden="true">
+      <span class="burger__word" data-word-open>Menu</span>
+      <span class="burger__word" data-word-close>Close</span>
+    </span>
+    <span class="sr" data-name>Open the menu</span>
+    <span class="burger__icon" aria-hidden="true"><i data-line></i><i data-line></i></span>
+  </button>
+
+  <!-- the menu: a black circle that grows out of the button until it covers the page -->
+  <nav class="menu" id="menu" aria-label="Main" data-menu inert>
+    <ul class="menu__links" data-links>
+      <li><a class="menu__link" href="#" data-link><span class="menu__mask"><span class="menu__word" data-rise>Work</span></span><svg class="menu__arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h34M26 3l10 9-10 9"/></svg></a></li>
+      <li><a class="menu__link" href="#" data-link><span class="menu__mask"><span class="menu__word" data-rise>Studio</span></span><svg class="menu__arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h34M26 3l10 9-10 9"/></svg></a></li>
+      <li><a class="menu__link" href="#" data-link><span class="menu__mask"><span class="menu__word" data-rise>Journal</span></span><svg class="menu__arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h34M26 3l10 9-10 9"/></svg></a></li>
+      <li><a class="menu__link" href="#" data-link><span class="menu__mask"><span class="menu__word" data-rise>Contact</span></span><svg class="menu__arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h34M26 3l10 9-10 9"/></svg></a></li>
+    </ul>
+    <div class="menu__foot" data-foot>
+      <a href="#">Instagram</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Dribbble</a>
+    </div>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

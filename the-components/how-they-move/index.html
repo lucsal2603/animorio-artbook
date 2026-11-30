@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How they move · The components · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 36px; top: 96px; font-size: 88px; }
+.titolo .giu { padding-left: 52px; }
+.fila { position: absolute; left: 0; width: 794px; height: 168px; background: #16130f; }
+.fila .f { position: absolute; top: 18px; width: 180px; height: 134px; background: center / cover no-repeat #fff; }
+.fila small { position: absolute; top: 152px; font-size: 7.6px; font-weight: 620; color: rgba(236,228,214,.75); }
+.fila i { position: absolute; width: 8px; height: 6px; border-radius: 1.4px; background: #ece4d6; opacity: .85; }
+.f1 { top: 300px; } .f2 { top: 600px; }
+.riga-t { position: absolute; left: 40px; width: 714px; font-size: 10.2px; line-height: 1.5; color: #2a2723; }
+.r1 { top: 486px; } .r2 { top: 786px; }
+.riga-t b { font-weight: 680; }
+.molla { left: 40px; top: 900px; width: 340px; height: 150px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px" data-entra>The components</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>How they</span></span><span class="riga giu"><span>move</span></span></h1>
+  <div class="fila f1" id="fila1"></div>
+  <p class="riga-t r1" id="t1"><b>The notched tab bar.</b> A dark bar with a notch in its edge and a coral disc floating in it: choosing a tab, notch and disc slide there on a spring, the notch widens as it runs, the disc dips and squashes.</p>
+  <div class="fila f2" id="fila2"></div>
+  <p class="riga-t r2" id="t2"><b>Button menu.</b> A black circle grows from the button until it covers the page, the links rise one after the other, the button turns white and its two lines cross into an X.</p>
+  <svg class="a molla" id="molla" viewBox="0 0 340 150"></svg>
+  <div class="a piede" style="left:40px" data-entra>THE COMPONENTS</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, el, html, HOVER, RIDOTTO, penne } = AB;
+/* fotogrammi veri, ripresi in Chromium con un clic */
+const FILE = [['#fila1', 'tacca', ['at rest', '90 ms', '230 ms', 'settled']], ['#fila2', 'menu', ['closed', '180 ms', '500 ms', 'open']]];
+const fotogrammi = [];
+FILE.forEach(([s, n, t]) => {
+  const st = $(s);
+  for (let x = 8; x < 794; x += 17) [5, 158].forEach((y) => { const i = html('i', '', st); i.style.left = x + 'px'; i.style.top = y + 'px'; });
+  t.forEach((tt, k) => {
+    const d = html('div', 'f', st); d.style.left = (16 + k * 194) + 'px'; d.style.backgroundImage = `url(../immagini/${n}-${k + 1}.webp)`;
+    const sm = html('small', '', st, tt); sm.style.left = (18 + k * 194) + 'px';
+    fotogrammi.push(d);
+  });
+});
+/* la molla della tacca, disegnata: un po' oltre e poi ferma */
+const s = $('#molla'); const rc = rough.svg(s);
+const molla = (p) => 1 - Math.exp(-6 * p) * Math.cos(10 * p);
+const pts = []; for (let k = 0; k <= 60; k++) { const p = k / 60; pts.push([20 + p * 300, 120 - molla(p) * 80]); }
+const tratti = [rc.line(20, 120, 320, 120, { ...penne.matita, strokeWidth: .7, roughness: .5, seed: 1 }), rc.line(20, 40, 320, 40, { ...penne.matita, strokeWidth: .4, strokeLineDash: [4, 4], seed: 2 }), rc.curve(pts, { ...penne.marcatore, strokeWidth: 1.8, roughness: .6, seed: 3 })];
+tratti.forEach((t) => s.appendChild(t));
+const disco = el('circle', { cx: 20, cy: 120, r: 6, fill: '#ff6b4a', opacity: 0 }, s);
+const f = AB.foglio('sopra', true);
+f.nota(40, 870, 'a spring: past the tab, then still', 'pennarello', -2, 2.2, 19);
+f.nota(410, 960, 'hover the curve: the disc runs it', 'penna', 1.5, 2.4, 16);
+const prova = gsap.timeline({ paused: true, repeat: -1, repeatDelay: .5 }).set(disco, { opacity: 1 }).fromTo({ p: 0 }, { p: 0 }, { p: 1, duration: 1.1, ease: 'none', onUpdate() { const p = this.targets()[0].p; disco.setAttribute('cx', 20 + p * 300); disco.setAttribute('cy', 120 - molla(p) * 80); } });
+if (HOVER && !RIDOTTO) { s.addEventListener('pointerenter', () => prova.restart()); s.addEventListener('pointerleave', () => { prova.pause(); gsap.set(disco, { opacity: 0 }); }); }
+tratti.forEach((t, i) => t.querySelectorAll('path').forEach((p) => { if (p.getAttribute('stroke-dasharray')) return; const L = Math.ceil(p.getTotalLength()) + 1; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; tl.to(p, { strokeDashoffset: 0, duration: .6, ease: 'power1.inOut' }, 1.6 + i * .15); }));
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from(['#fila1', '#fila2'], { x: 820, duration: 1.2, ease: 'expo.out', stagger: .2 }, .5)
+  .from(fotogrammi, { opacity: 0, duration: .4, stagger: .06 }, .9)
+  .from(['#t1', '#t2'], { y: 14, autoAlpha: 0, duration: .8, stagger: .15 }, 1.2);
+});
+</script>
+</body>
+</html>
