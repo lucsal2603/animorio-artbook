@@ -208,6 +208,31 @@
     while (spente.length) { const [segno, fr] = spente.shift(); segno.replaceWith(fr); }
   }
 
+  /* ---- sul telefono le demo vive (WebGL, Three, GSAP) partono solo quando le si tocca: fino ad allora c'è la loro
+     foto, e il telefono non scarica né disegna niente ---- */
+  let accesa = false;
+  function alTocco(via) {
+    if (accesa) return via();
+    const vuote = $$('iframe').filter((fr) => !fr.getAttribute('src'));
+    if (!vuote.length) return via();
+    const tasti = vuote.map((fr) => {
+      fr.style.visibility = 'hidden';
+      /* il tasto sta accanto alla demo, nello stesso contenitore: si muove con lei mentre la pagina entra */
+      const b = html('button', 'a accendi', fr.parentNode, '<span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L10 6Z" fill="currentColor"/></svg>Tap to play</span>');
+      b.type = 'button'; b.setAttribute('aria-label', 'Play the live demo');
+      Object.assign(b.style, { left: fr.offsetLeft + 'px', top: fr.offsetTop + 'px', width: fr.offsetWidth + 'px', height: fr.offsetHeight + 'px' });
+      gsap.from(b.firstChild, { y: 10, autoAlpha: 0, duration: .6, ease: 'back.out(2)', delay: .9 });
+      return b;
+    });
+    const parti = () => {
+      accesa = true;
+      tasti.forEach((b) => gsap.to(b, { autoAlpha: 0, duration: .3, onComplete: () => b.remove() }));
+      vuote.forEach((fr) => { fr.style.visibility = ''; });
+      via();
+    };
+    tasti.forEach((b) => b.addEventListener('click', parti));
+  }
+
   /* ---- la pagina: aspetta i caratteri, costruisce, entra ---- */
   function avvia(costruisci) {
     const fonti = ['26px Penna', '20px Pennarello', '700 20px "Mona Sans"', '430 12px "Mona Sans"', '10px "JetBrains Mono"'];
@@ -240,10 +265,10 @@
         if (entrata) return; entrata = true;
         if (RIDOTTO) { tl.progress(1); pezzo.ridotto ? pezzo.ridotto() : pezzo.fermo && pezzo.fermo(); }
         /* sul telefono la demo viva si accende quando la pagina è quasi entrata, non insieme */
-        else { tl.play(); if (pezzo.via) LEGGERO ? gsap.delayedCall(1.1, pezzo.via) : pezzo.via(); }
+        else { tl.play(); if (pezzo.via) LEGGERO ? alTocco(pezzo.via) : pezzo.via(); }
       };
       /* tutta già al suo posto: per chi torna indietro, la pagina si vede finita mentre il foglio scende */
-      const finita = () => { if (entrata) return; entrata = true; tl.progress(1); if (RIDOTTO) { pezzo.ridotto ? pezzo.ridotto() : pezzo.fermo && pezzo.fermo(); } else pezzo.via && pezzo.via(); };
+      const finita = () => { if (entrata) return; entrata = true; tl.progress(1); if (RIDOTTO) { pezzo.ridotto ? pezzo.ridotto() : pezzo.fermo && pezzo.fermo(); } else if (pezzo.via) LEGGERO ? alTocco(pezzo.via) : pezzo.via(); };
       if (FERMO) { tl.progress(1); pezzo.fermo && pezzo.fermo(); }
       else {
         addEventListener('message', (e) => {

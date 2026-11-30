@@ -119,3 +119,10 @@ button { font: inherit; color: inherit; }
 .nel-libro, .nel-libro body { background: transparent; }
 .nel-libro .scena { position: static; touch-action: none; }
 .nel-libro .pagina { box-shadow: none; -webkit-user-select: none; user-select: none; }
+
+/* ---- sul telefono: la demo viva parte al tocco ---- */
+.accendi { z-index: 19; border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.accendi span { display: inline-flex; align-items: center; gap: 14px; height: 76px; padding: 0 34px; border-radius: 999px; background: var(--tungsteno); color: #141210;
+  font: 640 27px "Mona Sans", sans-serif; box-shadow: 0 14px 30px -10px rgba(0,0,0,.55); }
+.accendi svg { width: 22px; height: 22px; }
+.accendi:active span { transform: scale(.96); }

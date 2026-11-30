@@ -60,7 +60,8 @@ const corsa = { l: 0 };
 const cammina = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1 })
   .fromTo(corsa, { l: 0 }, { l: L, duration: 12, ease: 'none', onUpdate: () => {
     const p = guida.getPointAtLength(corsa.l); chi.setAttribute('transform', `translate(${p.x} ${p.y})`);
-    punti.forEach((q) => q.g.firstChild.setAttribute('fill', corsa.l >= q.l ? '#ff8a3d' : '#ece4d6'));
+    /* una tappa cambia colore solo quando chi compra ci arriva (o ricomincia il giro) */
+    punti.forEach((q) => { const su = corsa.l >= q.l; if (q.su !== su) { q.su = su; q.g.firstChild.setAttribute('fill', su ? '#ff8a3d' : '#ece4d6'); } });
   } });
 const f = AB.foglio('sopra', true);
 f.nota(40, 330, 'the shopper, from the door to the map', 'pennarello', 2, 2.2, 18);

@@ -68,11 +68,12 @@ const lancetta = el('line', { x1: C, y1: C, x2: C, y2: C - R + 30, stroke: '#f26
 el('circle', { cx: C, cy: C, r: 5, fill: '#141210' }, s);
 const momenti = M.map(([t, d], i) => html('div', 'momento', $('#momenti'), `<b>${t}</b><span>${d}</span>`));
 const accendi = (i) => { momenti.forEach((m, k) => m.classList.toggle('acceso', k === i)); };
-const giorno = { h: 0 };
+const giorno = { h: 0 }; let acceso = -1;
 const giro = gsap.timeline({ paused: true, repeat: -1 }).fromTo(giorno, { h: 0 }, { h: 24, duration: 16, ease: 'none', onUpdate: () => {
   gsap.set(lancetta, { rotation: giorno.h * 15, svgOrigin: `${C} ${C}` });
+  /* si accende solo quando la lancetta arriva a un momento nuovo, non a ogni fotogramma */
   const vicino = M.findIndex((m) => m[2] && Math.abs(m[2] - giorno.h) < .6);
-  if (vicino >= 0) { accendi(vicino); segni.forEach((sg) => gsap.to(sg.g, { scale: sg.h === M[vicino][2] ? 1.5 : 1, svgOrigin: `${C} ${C}`, duration: .3 })); }
+  if (vicino >= 0 && vicino !== acceso) { acceso = vicino; accendi(vicino); segni.forEach((sg) => gsap.to(sg.g, { scale: sg.h === M[vicino][2] ? 1.5 : 1, svgOrigin: `${C} ${C}`, duration: .3 })); }
 } });
 if (HOVER) momenti.forEach((m, i) => m.addEventListener('pointerenter', () => accendi(i)));
 const f = AB.foglio('sopra', true);

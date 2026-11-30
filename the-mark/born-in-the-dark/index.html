@@ -81,10 +81,12 @@ const foto = (function () {
   [['0', '#ffb27a', .5], ['.45', '#ff8a3d', .12], ['1', '#ff8a3d', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, rg2));
   const an = el('linearGradient', { id: 'anam', x1: '0', x2: '1' }, defs);
   [['0', 0], ['.5', .55], ['1', 0]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#ffd9b0', 'stop-opacity': a }, an));
-  const fm = el('filter', { id: 'mosso', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs); el('feGaussianBlur', { stdDeviation: '14' }, fm);
-  const fgr = el('filter', { id: 'grfoto' }, defs);
-  el('feTurbulence', { type: 'fractalNoise', baseFrequency: '1.1', numOctaves: 2, seed: 3 }, fgr);
-  el('feColorMatrix', { values: '0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .55 -.2' }, fgr);
+  /* niente filtri: l'alone che respira farebbe ricalcolare sfocatura e grana a ogni fotogramma. La sfocatura è un
+     gradiente, la grana della foto un'immagine fissa (comune/grana-chiara.webp, la stessa turbolenza già calcolata) */
+  const mo = el('radialGradient', { id: 'mosso' }, defs);
+  [['0', .55], ['.6', .2], ['1', 0]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#ffd9b0', 'stop-opacity': a }, mo));
+  const pg = el('pattern', { id: 'grfoto', width: 256, height: 256, patternUnits: 'userSpaceOnUse' }, defs);
+  el('image', { href: '../../comune/grana-chiara.webp', width: 256, height: 256 }, pg);
   const vg = el('radialGradient', { id: 'vigna', cx: '.5', cy: '.48', r: '.75' }, defs);
   [['.55', 0], ['1', .55]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#000', 'stop-opacity': a }, vg));
 
@@ -93,11 +95,11 @@ const foto = (function () {
   const alone = el('ellipse', { cx: 250, cy: 270, rx: 230, ry: 210, fill: 'url(#alone)' }, s);
   const anam = el('g', {}, s);
   el('rect', { x: 0, y: 266, width: 494, height: 3, fill: 'url(#anam)' }, anam);
-  el('rect', { x: 40, y: 262, width: 414, height: 11, fill: 'url(#anam)', opacity: .25, filter: 'url(#mosso)' }, anam);
+  el('ellipse', { cx: 247, cy: 267.5, rx: 230, ry: 20, fill: 'url(#mosso)', opacity: .25 }, anam);
   const grande = el('g', { transform: 'translate(250 268) scale(9.4) translate(-16 -16)' }, s);
   const r = AB.rombo(grande);
   const lampo = AB.lampoIn(grande);
-  el('rect', { width: 494, height: 578, filter: 'url(#grfoto)', opacity: .35 }, s);
+  el('rect', { width: 494, height: 578, fill: 'url(#grfoto)', opacity: .35 }, s);
   el('rect', { width: 494, height: 578, fill: 'url(#vigna)' }, s);
 
   const t = AB.nascita(r, lampo, DURATA_NASCITA);
