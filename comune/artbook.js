@@ -14,6 +14,7 @@
   const LIBRO = /[?&]libro/.test(location.search) && window.parent !== window;
   const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOVER = matchMedia('(hover: hover)').matches;
+  const LEGGERO = !HOVER || matchMedia('(pointer: coarse)').matches || (window.parent !== window ? window.parent.innerWidth : innerWidth) < 900;
   if (FERMO) document.documentElement.classList.add('fermo');
   if (LIBRO) document.documentElement.classList.add('nel-libro');
   /* da sola, la pagina si apre nel libro */
@@ -31,12 +32,14 @@
 
   const pagina = $('.pagina');
 
-  /* ---- la grana della carta ---- */
-  const grana = el('svg', { class: 'grana', width: 794, height: 1104 }, pagina);
-  const fg = el('filter', { id: 'grana-f' }, grana);
-  el('feTurbulence', { type: 'fractalNoise', baseFrequency: '.85', numOctaves: 3, seed: 7, stitchTiles: 'stitch' }, fg);
-  el('feColorMatrix', { values: '0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -1.3 1.05' }, fg);
-  el('rect', { width: '100%', height: '100%', filter: 'url(#grana-f)' }, grana);
+  /* ---- la grana della carta: un'immagine fissa (comune/grana.webp, la stessa turbolenza di prima già calcolata),
+     non più un filtro da ricalcolare a ogni fotogramma né un colore da mescolare: sul telefono pesava tantissimo ---- */
+  const granella = html('div', 'grana', pagina);
+  /* sulle pagine scure la grana è più leggera (prima il nero la mangiava da solo) */
+  { const c = getComputedStyle(pagina).backgroundColor.match(/[\d.]+/g) || [255, 255, 255];
+    if ((.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) < 90) granella.classList.add('scura'); }
+  /* le definizioni comuni dei disegni (la luce del lampo) */
+  const grana = el('svg', { width: 0, height: 0, style: 'position:absolute' }, pagina);
 
   /* ---- dentro il libro: i gesti vanno al libro, che li fa suoi ---- */
   const manda = (m) => { if (LIBRO) window.parent.postMessage(Object.assign({ artbook: true }, m), '*'); };
@@ -173,6 +176,38 @@
   }
   function larghezza(testo, font) { const c = document.createElement('canvas').getContext('2d'); c.font = font; return c.measureText(testo).width; }
 
+  /* ---- dormire e svegliarsi: il libro ferma le pagine che non si vedono ---- */
+  let ferma = false; const spente = [];
+  /* le demo vive (GSAP, WebGL, Three) disegnano a ogni fotogramma: si fermano trattenendo i loro fotogrammi, e
+     ripartono restituendoglieli. Così una demo WebGL non tiene il telefono occupato mentre il foglio gira */
+  const demo = (fai) => $$('iframe').forEach((fr) => {
+    try {
+      const w = fr.contentWindow; if (!w) return;
+      if (fai === 'pause' && !w.__artbookRaf) {
+        w.__artbookRaf = w.requestAnimationFrame; w.__artbookCoda = [];
+        w.requestAnimationFrame = (cb) => { w.__artbookCoda.push(cb); return 0; };
+      } else if (fai === 'resume' && w.__artbookRaf) {
+        const raf = w.__artbookRaf, coda = w.__artbookCoda;
+        w.requestAnimationFrame = raf; w.__artbookRaf = null; w.__artbookCoda = null;
+        coda.forEach((cb) => raf.call(w, cb));
+      }
+    } catch (e) { /* una demo non ancora pronta */ }
+  });
+  function dormi(spegni) {
+    if (!ferma) { ferma = true; gsap.globalTimeline.pause(); demo('pause'); }
+    /* le demo vive dentro la pagina (WebGL, Three) si tolgono: girerebbero anche nascoste. Tornano ripartendo da capo */
+    if (spegni) $$('iframe').forEach((fr) => {
+      if (!fr.getAttribute('src')) return;
+      const poster = fr.nextElementSibling;
+      if (poster && poster.classList.contains('poster')) gsap.set(poster, { autoAlpha: 1 });
+      const segno = document.createComment('demo'); fr.replaceWith(segno); spente.push([segno, fr]);
+    });
+  }
+  function sveglia() {
+    if (ferma) { ferma = false; gsap.globalTimeline.resume(); demo('resume'); }
+    while (spente.length) { const [segno, fr] = spente.shift(); segno.replaceWith(fr); }
+  }
+
   /* ---- la pagina: aspetta i caratteri, costruisce, entra ---- */
   function avvia(costruisci) {
     const fonti = ['26px Penna', '20px Pennarello', '700 20px "Mona Sans"', '430 12px "Mona Sans"', '10px "JetBrains Mono"'];
@@ -204,7 +239,8 @@
       const entra = () => {
         if (entrata) return; entrata = true;
         if (RIDOTTO) { tl.progress(1); pezzo.ridotto ? pezzo.ridotto() : pezzo.fermo && pezzo.fermo(); }
-        else { tl.play(); pezzo.via && pezzo.via(); }
+        /* sul telefono la demo viva si accende quando la pagina è quasi entrata, non insieme */
+        else { tl.play(); if (pezzo.via) LEGGERO ? gsap.delayedCall(1.1, pezzo.via) : pezzo.via(); }
       };
       /* tutta già al suo posto: per chi torna indietro, la pagina si vede finita mentre il foglio scende */
       const finita = () => { if (entrata) return; entrata = true; tl.progress(1); if (RIDOTTO) { pezzo.ridotto ? pezzo.ridotto() : pezzo.fermo && pezzo.fermo(); } else pezzo.via && pezzo.via(); };
@@ -214,6 +250,9 @@
           if (e.source !== window.parent || !e.data || !e.data.artbook) return;
           if (e.data.comando === 'entra') entra();
           if (e.data.comando === 'fine') finita();
+          if (e.data.comando === 'dorme') dormi(true);
+          if (e.data.comando === 'trattieni') dormi(false);
+          if (e.data.comando === 'sveglia') sveglia();
         });
         manda({ tipo: 'pronta' });
       }

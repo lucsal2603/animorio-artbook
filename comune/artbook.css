@@ -45,8 +45,8 @@ button { font: inherit; color: inherit; }
   radial-gradient(120% 80% at 18% 30%, rgba(255,250,238,.55), transparent 60%),
   radial-gradient(90% 70% at 85% 95%, rgba(150,120,80,.14), transparent 70%),
   radial-gradient(140% 120% at 50% 50%, transparent 62%, rgba(90,70,40,.22)); }
-.grana { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5; z-index: 50; }
-.pagina--buia .grana { mix-blend-mode: screen; opacity: .16; }
+.grana { position: absolute; inset: 0; pointer-events: none; opacity: .5; z-index: 50; background: url(grana.webp) 0 0 / 256px 256px; mix-blend-mode: normal !important; }
+.pagina--buia .grana, .grana.scura { opacity: .12; }
 
 /* ---- la scrittura ---- */
 .testa { left: 40px; top: 38px; font-size: 9.5px; font-weight: 650; font-stretch: 125%; letter-spacing: .14em; }

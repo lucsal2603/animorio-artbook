@@ -9,9 +9,12 @@
 <style>
 /* ---- il libro aperto: due pagine di 794 x 1104, la piega a 794 ---- */
 .libro { position: absolute; left: 0; top: 0; width: 1588px; height: 1104px; transform-origin: 0 0; }
-.sposta { position: absolute; inset: 0; perspective: 3400px; perspective-origin: 794px 50%; transform-style: preserve-3d; }
-.foglio { position: absolute; left: 794px; top: 0; width: 794px; height: 1104px; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
-/* quale lato si vede lo decide libro.js dall'angolo: Chrome non nasconde sempre il lato girato */
+.sposta { position: absolute; inset: 0; perspective: 3400px; perspective-origin: 794px 50%; }
+/* niente preserve-3d: i fogli fermi stanno tutti sullo stesso piano, e Safari su iPhone, che li ordina per profondità,
+   non sapeva quale mettere sopra (sfarfallava). Così sopra va chi ha lo z-index più alto, e il foglio che gira lo ha.
+   Il dietro, ruotato di 180 gradi e schiacciato sul foglio, diventa uno specchio: girato il foglio, si legge dritto */
+.foglio { position: absolute; left: 794px; top: 0; width: 794px; height: 1104px; transform-origin: 0 50%; }
+/* quale lato si vede lo decide libro.js dall'angolo */
 .faccia { position: absolute; inset: 0; overflow: hidden; }
 .fronte { box-shadow: 14px 26px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.14); }
 .retro { transform: rotateY(180deg); box-shadow: -14px 26px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.14); }
@@ -43,8 +46,9 @@
 
 /* ---- la copertina ---- */
 #copertina { position: absolute; inset: 0; cursor: grab; }
-#copertina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); }
-.foglio[data-k='0'] .fronte { box-shadow: none; overflow: visible; }
+#copertina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; box-shadow: 0 30px 50px rgba(0,0,0,.55); }
+/* l'ombra è un box-shadow, non un filtro: un filtro dentro il foglio che ruota si ridisegna a ogni fotogramma */
+.foglio[data-k='0'] .fronte { box-shadow: none; overflow: visible; perspective: 1800px; }
 .riflesso { position: absolute; inset: 1% 2% 1% 3%; pointer-events: none; mix-blend-mode: soft-light;
   background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,246,232,.85) 50%, rgba(255,255,255,0) 65%); background-size: 260% 100%; background-position: 130% 0; }
 .lucido { position: absolute; inset: 1% 2% 1% 3%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0;

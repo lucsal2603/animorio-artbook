@@ -18,6 +18,9 @@
   const LARGO = 1588, ALTO = 1104, PAG = 794, CHIUSO = -397;
   const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOVER = matchMedia('(hover: hover)').matches;
+  /* sul telefono il libro si alleggerisce: le pagine nuove entrano a foglio fermo, non mentre gira, e quelle vicine
+     si caricano dopo, una alla volta, non tutte insieme mentre la pagina entra */
+  const LEGGERO = !HOVER || matchMedia('(pointer: coarse)').matches || innerWidth < 900;
   const $ = (s, d = document) => d.querySelector(s);
   const div = (cls, padre, h) => { const e = document.createElement('div'); e.className = cls; if (h != null) e.innerHTML = h; if (padre) padre.appendChild(e); return e; };
 
@@ -29,7 +32,7 @@
   /* ---- i fogli e le loro facce ---- */
   const faccia = (padre, cls, contenuto, lato) => {
     const el = div('faccia ' + cls, padre);
-    const x = { el, contenuto, lato, iframe: null, pronta: false, coda: null, entrata: false };
+    const x = { el, contenuto, lato, iframe: null, pronta: false, coda: null, entrata: false, stato: null };
     if (contenuto === 0) el.appendChild($('#copertina'));
     else if (contenuto === 'risguardo') el.classList.add('risguardo');
     else if (contenuto === 'quarta') { el.classList.add('quarta-faccia'); el.appendChild($('#quarta')); }
@@ -53,9 +56,16 @@
     fr.setAttribute('scrolling', 'no');
     fr.style.background = P[x.contenuto][2];
     x.el.insertBefore(fr, x.ombra);
-    x.iframe = fr; x.pronta = false;
+    x.iframe = fr; x.pronta = false; x.stato = null;
   }
-  function scarica(x) { if (!x || !x.iframe) return; x.iframe.remove(); x.iframe = null; x.pronta = false; x.coda = null; x.entrata = false; }
+  function scarica(x) { if (!x || !x.iframe) return; x.iframe.remove(); x.iframe = null; x.pronta = false; x.coda = null; x.entrata = false; x.stato = null; }
+  /* una pagina che non si vede dorme: le sue animazioni si fermano e le demo vive dentro si spengono. Mentre il foglio
+     gira, quella che se ne va si trattiene (si ferma senza spegnere niente), così il telefono pensa solo al foglio */
+  function stato(x, s) {
+    if (!x || !x.iframe || x.stato === s) return;
+    x.stato = s;
+    if (x.pronta) x.iframe.contentWindow.postMessage({ artbook: true, comando: s }, '*');
+  }
   function comanda(x, comando) {
     if (!x || typeof x.contenuto !== 'number' || x.contenuto === 0) return;
     if (x.entrata) return; x.entrata = true;
@@ -74,16 +84,31 @@
   const sinistra = (n = g) => (n > 0 ? fogli[n - 1].retro : null);
   const destra = (n = g) => fogli[n] ? fogli[n].fronte : null;
 
-  /* chi si vede: i fogli vicini; il resto è nascosto e scaricato */
+  /* chi si vede: le due pagine aperte. Sono caricate anche le pagine che servono per girare avanti o indietro (ferme,
+     nascoste); il resto è scaricato */
+  let caricaDopo = null;
   function sistema() {
+    const ora = new Set([sinistra(), destra()].filter(Boolean));
+    const servono = new Set([...ora, fogli[g] && fogli[g].retro, fogli[g + 1] && fogli[g + 1].fronte, fogli[g - 1] && fogli[g - 1].fronte, fogli[g - 2] && fogli[g - 2].retro].filter(Boolean));
+    clearTimeout(caricaDopo);
     fogli.forEach((x, k) => {
-      const vicino = k >= g - 2 && k <= g + 1;
-      x.f.style.visibility = vicino ? 'visible' : 'hidden';
+      x.f.style.visibility = k === g - 1 || k === g ? 'visible' : 'hidden';
       x.f.style.zIndex = k < g ? 10 + k : 100 - k;
       x.angolo = k < g ? -180 : 0;
       posa(x, x.angolo);
-      [x.fronte, x.retro].forEach((y) => { if (vicino) carica(y); else scarica(y); });
+      [x.fronte, x.retro].forEach((y) => { if (!servono.has(y)) scarica(y); else if (ora.has(y) || !LEGGERO) carica(y); });
     });
+    facce().forEach((y) => stato(y, ora.has(y) ? 'sveglia' : 'dorme'));
+    /* sul telefono le vicine arrivano dopo, una alla volta, e mai mentre un foglio gira */
+    if (LEGGERO) {
+      const resto = [...servono].filter((y) => !y.iframe && typeof y.contenuto === 'number' && y.contenuto > 0);
+      const una = () => {
+        if (girando) { caricaDopo = setTimeout(una, 400); return; }
+        const y = resto.shift(); if (!y) return;
+        carica(y); stato(y, 'dorme'); caricaDopo = setTimeout(una, 500);
+      };
+      caricaDopo = setTimeout(una, 1600);
+    }
     gsap.set(sposta, { x: g === 0 ? CHIUSO : g === F.length ? -CHIUSO : 0 });
   }
 
@@ -127,7 +152,7 @@
     gsap.to(corsaFoglio, { a, duration: d, ease: opz.daMano ? 'power2.out' : copertina ? 'power3.inOut' : 'power2.inOut',
       onUpdate: () => {
         posa(x, corsaFoglio.a, piega);
-        if (!mandato && verso > 0 && corsaFoglio.a < -55) { mandato = true; entraDoppia(g + 1); }
+        if (!LEGGERO && !mandato && verso > 0 && corsaFoglio.a < -55) { mandato = true; entraDoppia(g + 1); }
       },
       onComplete: () => finisci(verso) });
     if (verso < 0) entraDoppia(g - 1, 'fine');
@@ -135,10 +160,14 @@
   function preparaGiro(k, verso) {
     const x = fogli[k];
     x.f.style.zIndex = 200;
-    /* le pagine che si scoprono */
-    const altre = verso > 0 ? [fogli[k + 1]] : [fogli[k - 1]];
-    altre.forEach((y) => { if (y) { y.f.style.visibility = 'visible'; carica(y.fronte); carica(y.retro); } });
+    /* le pagine che si scoprono si svegliano, quelle che se ne vanno si trattengono */
+    const altra = verso > 0 ? fogli[k + 1] : fogli[k - 1];
+    if (altra) altra.f.style.visibility = 'visible';
     x.f.style.visibility = 'visible';
+    const dopo = [sinistra(g + verso), destra(g + verso)].filter(Boolean);
+    dopo.forEach((y) => { carica(y); stato(y, 'sveglia'); });
+    stato(verso > 0 ? x.fronte : x.retro, 'trattieni');
+    if (LEGGERO) [sinistra(), destra()].forEach((y) => { if (y && !dopo.includes(y)) stato(y, 'trattieni'); });
     gsap.to('#apri', { autoAlpha: 0, y: 20, duration: .3 });
     gsap.to(gola, { opacity: 1, duration: .4 });
   }
@@ -297,7 +326,7 @@
     const c = gsap.utils.clamp(-1, 1, (x + m.scarto - m.spina) / m.largo);
     const a = -Math.acos(c) * 180 / Math.PI;
     posa(f, a, m.piega);
-    if (m.verso > 0 && !m.mandato && a < -70) { m.mandato = true; entraDoppia(g + 1); }
+    if (!LEGGERO && m.verso > 0 && !m.mandato && a < -70) { m.mandato = true; entraDoppia(g + 1); }
   }
   function lasciaFoglio(x, v) {
     const m = mano; mano = null; scena.classList.remove('trascina');
@@ -334,7 +363,8 @@
     if (girando || mano || RIDOTTO) return;
     const k = verso > 0 ? g : g - 1; const x = fogli[k]; if (!x) return;
     const a = su ? (verso > 0 ? -13 : -167) : (verso > 0 ? 0 : -180);
-    gsap.to(corsaFoglio, { a, duration: su ? .5 : .4, ease: su ? 'back.out(2)' : 'power2.out', onStart: () => { corsaFoglio.a = x.angolo; x.f.style.zIndex = su ? 200 : x.f.style.zIndex; },
+    const sotto = fogli[verso > 0 ? k + 1 : k - 1];
+    gsap.to(corsaFoglio, { a, duration: su ? .5 : .4, ease: su ? 'back.out(2)' : 'power2.out', onStart: () => { corsaFoglio.a = x.angolo; x.f.style.zIndex = su ? 200 : x.f.style.zIndex; if (su && sotto) sotto.f.style.visibility = 'visible'; },
       onUpdate: () => posa(x, corsaFoglio.a, verso > 0 ? -3 : 3), onComplete: () => { if (!su && !girando) sistema(); } });
   };
   if (HOVER) {
@@ -352,7 +382,7 @@
     const base = (px, py) => aSchermo((y.lato === 'dx' ? PAG : 0) + px, py);
     const id = 'f' + m.id;
     switch (m.tipo) {
-      case 'pronta': y.pronta = true; if (y.coda) { const c = y.coda; y.coda = null; y.iframe.contentWindow.postMessage({ artbook: true, comando: c }, '*'); } break;
+      case 'pronta': y.pronta = true; if (y.stato) y.iframe.contentWindow.postMessage({ artbook: true, comando: y.stato }, '*'); if (y.coda) { const c = y.coda; y.coda = null; y.iframe.contentWindow.postMessage({ artbook: true, comando: c }, '*'); } break;
       case 'vai': { const d = window.ARTBOOK_DOPPIA(y.contenuto); if (d) vaiA(gsap.utils.clamp(0, MAXG, g + Math.sign(m.passo) * Math.ceil(Math.abs(m.passo) / 2))); break; }
       case 'vaiA': { const d = window.ARTBOOK_DOPPIA(m.pagina); if (d) vaiA(d.giri); break; }
       case 'tasto': tasto(m.key); break;
