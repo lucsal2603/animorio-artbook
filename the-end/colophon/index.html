@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colophon · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { left: 36px; top: 96px; font-size: 104px; }
+.saggio { left: 40px; top: 290px; width: 714px; height: 220px; display: grid; place-items: center; background: var(--carta-chiara); box-shadow: 0 1px 1px rgba(60,40,10,.12), 0 14px 24px -14px rgba(60,40,10,.45); overflow: hidden; cursor: default; }
+.saggio b { font-size: 120px; font-weight: 760; letter-spacing: -.035em; font-stretch: 75%; line-height: 1; color: var(--inchiostro); }
+.saggio small { position: absolute; left: 14px; bottom: 10px; font: 500 8.6px 'JetBrains Mono', monospace; color: #6a655d; }
+.voci { left: 40px; top: 560px; width: 714px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.voce { padding: 10px 0 12px; border-top: 1px solid rgba(20,18,16,.16); font-size: 9.8px; line-height: 1.45; color: #2a2723; }
+.voce h4 { font-size: 9px; font-weight: 680; letter-spacing: .12em; font-stretch: 125%; color: var(--tungsteno-testo); margin-bottom: 4px; }
+.firma { left: 40px; top: 960px; width: 714px; font-size: 12px; font-weight: 600; font-stretch: 112%; color: var(--inchiostro); }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px;color:var(--tungsteno-testo)" data-entra>The end</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Colophon</span></span></h1>
+  <div class="a saggio" id="saggio"><b id="parola">Animorio</b><small id="asse">wdth 75</small></div>
+  <div class="a voci" id="voci">
+    <div class="voce"><h4>TYPE</h4>Mona Sans, with its width axis: the same letters that stretch inside every pill of the site. JetBrains Mono for the code. Two hands for the notes in the margins.</div>
+    <div class="voce"><h4>MOTION</h4>GSAP for every entrance and every spring. Rough.js for the pencil. Three.js for the objects that turn under your finger.</div>
+    <div class="voce"><h4>PAPER</h4>Every page of this book is a small web page of its own. The leaves turn on the gutter in three dimensions, and you can drag them by the corner.</div>
+    <div class="voce"><h4>THE PIECES</h4>The live animations in these pages are the real ones from the library, with their real values. The drafts that never went out are drafts.</div>
+    <div class="voce"><h4>THE SITE</h4>Astro, GSAP and Lenis, published by hand, one publication at a time.</div>
+    <div class="voce"><h4>THE PALETTE</h4>Petrol for the night, tungsten for the light, the cream of this paper for everything in between.</div>
+  </div>
+  <div class="a firma" id="firma">Made by the Animorio team.</div>
+  <div class="a piede" style="left:40px" data-entra>COLOPHON</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, HOVER, RIDOTTO } = AB;
+/* il saggio del carattere: la parola respira sull'asse della larghezza, come le pillole del sito */
+const parola = $('#parola'), asse = $('#asse');
+const w = { v: 75 };
+const scrivi = () => { parola.style.fontStretch = w.v.toFixed(1) + '%'; asse.textContent = 'wdth ' + Math.round(w.v); };
+const respiro = gsap.timeline({ paused: true, repeat: -1, yoyo: true, repeatDelay: .6 })
+  .to(w, { v: 125, duration: 2.4, ease: 'elastic.out(1, .55)', onUpdate: scrivi });
+if (HOVER) $('#saggio').addEventListener('pointermove', (e) => {
+  if (RIDOTTO) return;
+  const b = e.currentTarget.getBoundingClientRect();
+  respiro.pause(); gsap.to(w, { v: 75 + 50 * (e.clientX - b.left) / b.width, duration: .5, ease: 'power3.out', onUpdate: scrivi, overwrite: true });
+});
+if (HOVER) $('#saggio').addEventListener('pointerleave', () => { if (!RIDOTTO) respiro.play(); });
+const f = AB.foglio('sopra', true);
+f.nota(470, 258, 'move across it: the width follows you', 'pennarello', -2, 2.6, 18);
+f.nota(380, 1000, 'thank you for turning the pages', 'penna', -1.5, 3.2, 20);
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1 }, .2)
+  .from('#saggio', { y: 40, autoAlpha: 0, duration: .9, ease: 'back.out(1.4)' }, .5)
+  .from('.voce', { y: 16, autoAlpha: 0, duration: .6, stagger: .07 }, 1.0)
+  .from('#firma', { autoAlpha: 0, duration: .8 }, 1.6)
+  .add(() => { if (!RIDOTTO) respiro.play(0); }, 1.2);
+});
+</script>
+</body>
+</html>

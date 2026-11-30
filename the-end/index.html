@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The end · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../comune/artbook.css">
+<style>
+.pagina { background: #041b1a; color: var(--bianco); }
+.luce { position: absolute; inset: 0; background: radial-gradient(42% 32% at 50% 44%, rgba(255,138,61,.2), transparent 72%); }
+.marchio { left: 287px; top: 300px; width: 220px; height: 220px; cursor: pointer; overflow: visible; }
+.titolo { left: 0; right: 0; top: 590px; font-size: 132px; text-align: center; color: #f6f7f3; }
+.testo { left: 167px; top: 790px; width: 460px; text-align: center; color: rgba(246,247,243,.78); }
+.via { left: 0; right: 0; top: 900px; display: flex; justify-content: center; }
+.pillola { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 22px; border-radius: 999px; color: #141210; font: 640 13px 'Mona Sans', sans-serif; letter-spacing: -.01em; text-decoration: none; isolation: isolate; white-space: nowrap; }
+.pillola::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--tungsteno); box-shadow: 0 10px 26px -8px rgba(0,0,0,.55); transition: inset .6s var(--elastico); }
+.pillola span { transition: font-stretch .6s var(--elastico); }
+.pillola svg { width: 15px; height: 15px; transition: transform .6s var(--elastico); }
+@media (hover: hover) and (pointer: fine) {
+  .pillola:hover::before { inset: -2px -7px; }
+  .pillola:hover span { font-stretch: 125%; }
+  .pillola:hover svg { transform: translateX(3px) rotate(-14deg); }
+}
+.piede { color: rgba(246,247,243,.6); }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right;color:#f6f7f3" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <svg class="a marchio tocca" id="marchio" viewBox="0 0 32 32"></svg>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The end</span></span></h1>
+  <div class="a testo" id="testo"><p>Every animation in this book is still moving, somewhere, on a page of the site. Go and turn the knobs.</p></div>
+  <div class="a via" id="via"><a class="pillola" href="https://animorio.com" target="_blank" rel="noopener"><span>Open animorio.com</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+  <div class="a piede" style="left:40px" data-entra>THE END</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../comune/js/gsap.min.js"></script>
+<script src="../comune/js/rough.js"></script>
+<script src="../comune/pagine.js"></script>
+<script src="../comune/ponti.js"></script>
+<script src="../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, RIDOTTO, penne } = AB;
+/* il marchio torna a nascere un'ultima volta, e rinasce a ogni tocco */
+const r = AB.rombo($('#marchio'));
+const nascita = AB.nascita(r, AB.lampoIn(r.g));
+$('#marchio').addEventListener('click', () => { if (!RIDOTTO) nascita.play(0); });
+const f = AB.foglio('sopra', true);
+f.nota(520, 330, 'one more time?', 'pennarello', 5, 2.2, 22, '#ffb27a');
+f.freccia([[560, 372], [548, 410], [515, 432]], { ...penne.gesso, strokeWidth: 1.4 }, 3.0);
+tl.from('.luce', { opacity: 0, duration: 1.6 }, 0)
+  .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .add(() => nascita.play(0), .3)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.2 }, 1.2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, 1.7)
+  .from('#via a', { y: 20, scale: .9, autoAlpha: 0, duration: .8, ease: 'back.out(2)' }, 2.1);
+return { fermo() { nascita.progress(1); }, ridotto() { nascita.progress(1); } };
+});
+</script>
+</body>
+</html>

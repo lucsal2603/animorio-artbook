@@ -32,6 +32,7 @@
     const x = { el, contenuto, lato, iframe: null, pronta: false, coda: null, entrata: false };
     if (contenuto === 0) el.appendChild($('#copertina'));
     else if (contenuto === 'risguardo') el.classList.add('risguardo');
+    else if (contenuto === 'quarta') { el.classList.add('quarta-faccia'); el.appendChild($('#quarta')); }
     else el.style.background = P[contenuto][2];
     x.ombra = div('ombra-sotto ombra-sotto--' + lato, el);
     x.piega = div('piega piega--' + lato, el);
@@ -67,7 +68,9 @@
   const daAncora = () => { const p = ancore.indexOf(location.hash.slice(1)); if (p < 1) return 0; const d = window.ARTBOOK_DOPPIA(p); return d ? d.giri : 0; };
   let g = daAncora();
   let girando = false;
-  const MAXG = F.length - 1;
+  /* fin dove si gira: se l'ultimo foglio ha dietro la quarta di copertina, si può girare anche quello e il libro si chiude */
+  const CHIUDE = F[F.length - 1].retro === 'quarta';
+  const MAXG = CHIUDE ? F.length : F.length - 1;
   const sinistra = (n = g) => (n > 0 ? fogli[n - 1].retro : null);
   const destra = (n = g) => fogli[n] ? fogli[n].fronte : null;
 
@@ -81,7 +84,7 @@
       posa(x, x.angolo);
       [x.fronte, x.retro].forEach((y) => { if (vicino) carica(y); else scarica(y); });
     });
-    gsap.set(sposta, { x: g === 0 ? CHIUSO : 0 });
+    gsap.set(sposta, { x: g === 0 ? CHIUSO : g === F.length ? -CHIUSO : 0 });
   }
 
   /* ---- la posa di un foglio a un angolo: rotazione, piega, luce, ombre, quale lato si vede ---- */
@@ -100,6 +103,8 @@
     if (prima) prima.retro.ombra.style.opacity = dietro ? (s * .7).toFixed(3) : 0;
     /* la copertina apre il libro: scivola dal centro al suo posto */
     if (x.k === 0) gsap.set(sposta, { x: CHIUSO * (1 + a / 180) });
+    /* e l'ultimo lo richiude: la quarta di copertina scivola al centro */
+    if (CHIUDE && x.k === F.length - 1) gsap.set(sposta, { x: -CHIUSO * (-a / 180) });
   }
 
   /* ---- girare un foglio (anche da metà, quando lo si lascia) ---- */
@@ -156,17 +161,18 @@
     const sx = sinistra(), dx = destra();
     const nomi = [sx && typeof sx.contenuto === 'number' ? P[sx.contenuto][1] : null, dx && typeof dx.contenuto === 'number' && dx.contenuto > 0 ? P[dx.contenuto][1] : null].filter(Boolean);
     const capitolo = [dx, sx].map((y) => (y && typeof y.contenuto === 'number' ? P[y.contenuto][3] : '')).find(Boolean) || '';
-    $('#nome').innerHTML = g === 0 ? 'Cover' : `<b>${capitolo}</b> &middot; ${nomi.join(' &middot; ')}`;
+    $('#nome').innerHTML = g === 0 ? 'Cover' : g === F.length ? 'Back cover' : `<b>${capitolo}</b> &middot; ${nomi.join(' &middot; ')}`;
     $('[data-vai="-1"]').setAttribute('aria-disabled', String(g === 0));
     $('[data-vai="1"]').setAttribute('aria-disabled', String(g >= MAXG));
     const qui = dx && typeof dx.contenuto === 'number' && dx.contenuto > 0 ? dx.contenuto : sx && typeof sx.contenuto === 'number' ? sx.contenuto : 0;
     history.replaceState(null, '', qui ? '#' + ancore[qui] : location.pathname + location.search);
     document.title = qui ? `${nomi.join(', ')} · Animorio, the artbook` : 'Animorio, the artbook';
     /* la pila: a destra i fogli che restano, a sinistra quelli girati */
-    gsap.to(pilaDx, { width: (F.length - g) * SPESSORE + 2, duration: .5, ease: 'power2.out' });
-    gsap.to(pilaSx, { width: g === 0 ? 0 : g * SPESSORE + 2, duration: .5, ease: 'power2.out' });
-    gsap.to(gola, { opacity: g === 0 ? 0 : 1, duration: .4 });
+    gsap.to(pilaDx, { width: g === F.length ? 0 : (F.length - g) * SPESSORE + 2, duration: .5, ease: 'power2.out' });
+    gsap.to(pilaSx, { width: g === 0 || g === F.length ? 0 : g * SPESSORE + 2, duration: .5, ease: 'power2.out' });
+    gsap.to(gola, { opacity: g === 0 || g === F.length ? 0 : 1, duration: .4 });
     gsap.to('#apri', { autoAlpha: g === 0 ? 1 : 0, y: g === 0 ? 0 : 20, duration: .4 });
+    gsap.to('#daccapo', { autoAlpha: g === F.length ? 1 : 0, y: g === F.length ? 0 : 20, duration: .4 });
     angoloDx.style.display = g < MAXG ? '' : 'none';
     angoloSx.style.display = g > 0 ? '' : 'none';
     copertinaViva(g === 0);
@@ -362,6 +368,13 @@
   document.querySelector('.barra--zoom').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) comando(b.dataset.zoom); });
   document.querySelector('.barra--nav').addEventListener('click', (e) => { const a = e.target.closest('[data-vai]'); if (!a) return; e.preventDefault(); gira(+a.dataset.vai); });
   $('#apri').addEventListener('click', () => gira(1));
+  /* a libro chiuso: si ricomincia dalla copertina, senza risfogliare tutto */
+  $('#daccapo').addEventListener('click', () => {
+    if (girando) return;
+    gsap.timeline().to(libro, { autoAlpha: 0, y: 20, duration: .45, ease: 'power2.in' })
+      .add(() => { g = 0; sistema(); aggiorna(); })
+      .to(libro, { autoAlpha: 1, y: 0, duration: .7, ease: 'power3.out' });
+  });
   gsap.to('.aiuto', { autoAlpha: 0, duration: .8, delay: 7 });
 
   /* ---- la copertina: si piega verso il puntatore, un lucido la segue ---- */

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objects · Objects and Animo · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../comune/artbook.css">
+<style>
+.pagina { background: #0b0a08; color: var(--bianco); }
+.tavolo { position: absolute; inset: 0; background: radial-gradient(70% 55% at 50% 66%, #23262a, #0b0a08 75%); }
+.titolo { left: 36px; top: 96px; font-size: 128px; color: #f3ede2; }
+.testo { left: 40px; top: 262px; width: 360px; color: rgba(246,247,243,.74); }
+.vetrina { left: 34px; top: 420px; width: 726px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 18px; }
+.ogg { position: relative; padding: 6px 6px 0; background: #f4efe6; box-shadow: 0 16px 26px -12px rgba(0,0,0,.85); }
+.ogg img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.ogg span { display: flex; justify-content: space-between; padding: 5px 1px 6px; font-size: 8.6px; font-weight: 620; color: #141210; white-space: nowrap; }
+.ogg small { font-weight: 500; color: #6b665e; }
+.piede { color: rgba(246,247,243,.6); }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="tavolo"></div>
+  <div class="a testa" style="color:#f3ede2" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px;color:var(--tungsteno-chiaro)" data-entra>Chapter</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Objects</span></span></h1>
+  <div class="a testo" id="testo"><p>Three-dimensional characters and things, each one a GLB to download, with named parts and its own animations: they hover, work, sleep and jump. Agents for apps with AI, an island, a spaceship, a cloud with a cane.</p></div>
+  <div class="a vetrina" id="vetrina" data-tieni></div>
+  <div class="a piede" style="left:40px" data-entra>OBJECTS AND ANIMO</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../comune/js/gsap.min.js"></script>
+<script src="../comune/js/rough.js"></script>
+<script src="../comune/pagine.js"></script>
+<script src="../comune/ponti.js"></script>
+<script src="../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, HOVER, RIDOTTO, penne } = AB;
+/* gli oggetti 3D del sito: src/data/oggetti.ts, i poster da public/3d */
+const O = [['agente-goccia', 'The drop agent', 'character'], ['agente-stella', 'The star agent', 'character'], ['agente-germoglio', 'The sprout agent', 'character'],
+  ['agente-nuvola', 'The cloud agent', 'character'], ['agente-robot', 'The robot agent', 'character'], ['agente-triangolo', 'The triangle agent', 'character'],
+  ['isola-con-la-palma', 'The island with a palm tree', 'scene'], ['navicella', 'The spaceship', 'object'], ['nuvola-col-bastone', 'The cloud with a cane', 'character']];
+const ogg = O.map(([id, n, t], i) => {
+  const d = html('div', 'ogg', $('#vetrina'), `<img src="immagini/${id}.webp" alt="${n}" draggable="false"><span>${n}<small>${t}</small></span>`);
+  gsap.set(d, { rotation: [-1.2, .8, -.5, 1, -.9, .6, -.4, 1.2, -.8][i] });
+  /* in hover l'oggetto fa un piccolo salto, come i suoi */
+  const salta = () => { if (!RIDOTTO) gsap.fromTo(d.querySelector('img'), { y: 0, scaleY: 1 }, { keyframes: [{ scaleY: .9, y: 3, duration: .12 }, { y: -10, scaleY: 1.05, duration: .22, ease: 'power2.out' }, { y: 0, scaleY: 1, duration: .5, ease: 'bounce.out' }], transformOrigin: '50% 100%' }); };
+  if (HOVER) d.addEventListener('pointerenter', salta); else d.addEventListener('click', salta);
+  return d;
+});
+const f = AB.foglio('sopra', true);
+f.nota(40, 980, 'no textures: the colours are baked into the vertices', 'penna', -1, 2.4, 17, 'rgba(207,235,229,.75)');
+tl.from('.tavolo', { opacity: 0, duration: 1.2 }, 0)
+  .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, .5)
+  .from(ogg, { y: -40, autoAlpha: 0, scale: 1.1, rotation: (i) => (i % 2 ? 8 : -8), duration: .8, ease: 'back.out(1.6)', stagger: .08 }, .7);
+});
+</script>
+</body>
+</html>

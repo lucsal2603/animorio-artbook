@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rules · The studio · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 118px; text-align: right; }
+.bacheca { left: 40px; top: 300px; width: 714px; height: 760px; }
+.regola { position: absolute; width: 222px; padding: 14px 14px 12px; background: var(--carta-chiara); box-shadow: 0 1px 1px rgba(60,40,10,.12), 0 10px 18px -10px rgba(60,40,10,.4); cursor: default; }
+.regola b { display: block; font-size: 12.5px; font-weight: 700; font-stretch: 112%; letter-spacing: -.01em; line-height: 1.15; transition: font-stretch .6s var(--elastico); }
+.regola p { font-size: 8.8px; line-height: 1.42; color: #4a4640; margin-top: 5px; }
+.regola .nastro { left: 80px; top: -9px; width: 62px; height: 17px; }
+@media (hover: hover) { .regola:hover b { font-stretch: 124%; } }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>The studio</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The rules</span></span></h1>
+  <div class="a bacheca" id="bacheca"></div>
+  <div class="a piede" style="left:40px" data-entra>THE STUDIO</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, penne } = AB;
+/* le regole del progetto, come sono scritte per ogni sessione che ci lavora */
+const R = [
+  ['One idea', 'A few elements and a lot of empty space. The beauty is in the movement: measured springs, a pixel of overshoot, a settle.'],
+  ['Short titles', 'Two to four words, like the name of a product: the thing and what sets it apart.'],
+  ['Centred twice', 'What sits in the middle of something is measured twice before it goes out, within 1.5 pixels.'],
+  ['The phone box', 'Every demo fits the preview on a phone, 341 by 410, measured on height as well as width.'],
+  ['Reduced motion', 'Always respected: nothing travels, only fades, or the result already in place.'],
+  ['No emoji', 'Not even the characters a phone turns into emoji. Arrows and symbols are drawn.'],
+  ['No glowing dots', 'No pulsing lights, no coloured bullets in front of a line.'],
+  ['No numbering', 'No 01, no 04 of 08 as decoration: the name of the thing instead. Numbers that are data stay.'],
+  ['It says what you see', 'Every piece lists the things in its demo, at least eight words in two languages, so search finds it.'],
+  ['Real photos', 'When a demo shows real things, a real free photo, never a painted one.'],
+  ['The same on a phone', 'Never a simplified version for the phone: the same animations, adjusted sizes.'],
+  ['Published by hand', 'One publication at a time, and it is out only when the live site says the new version.'],
+];
+const POS = [[0, 0], [246, 18], [492, 0], [8, 150], [254, 168], [496, 148], [0, 300], [248, 316], [492, 298], [6, 452], [252, 466], [496, 450]];
+const regole = R.map(([t, d], i) => {
+  const c = html('div', 'regola', $('#bacheca'), `<div class="nastro"></div><b>${t}</b><p>${d}</p>`);
+  c.style.left = POS[i][0] + 'px'; c.style.top = POS[i][1] + 'px';
+  gsap.set(c, { rotation: [-1.4, 1, -.6, .8, -1.2, .5, 1.3, -.8, .6, -1, .9, -.5][i] });
+  AB.alzati(c, { y: -8, s: 1.04 });
+  return c;
+});
+const f = AB.foglio('sopra', true);
+f.nota(40, 1010, 'pinned above the desk, read before every new piece', 'pennarello', -1.5, 2.6, 19);
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1 }, .2)
+  .from(regole, { y: -40, autoAlpha: 0, rotation: (i) => (i % 2 ? 10 : -10), duration: .7, ease: 'back.out(1.6)', stagger: .07 }, .6)
+  .from('.regola .nastro', { scaleX: 0, duration: .3, stagger: .07 }, 1.1);
+});
+</script>
+</body>
+</html>

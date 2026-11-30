@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A playground · Make it yours · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 92px; text-align: right; }
+.banco { left: 36px; top: 300px; width: 722px; height: 740px; background: #0b0d0d; box-shadow: 0 2px 2px rgba(0,0,0,.15), 0 22px 36px -16px rgba(0,0,0,.6); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 340px 1fr; }
+.anteprima { position: relative; grid-column: 1 / 3; background: radial-gradient(60% 70% at 50% 50%, #5a3a1a, #0d2f2c 55%, #041b1a); cursor: pointer; overflow: hidden; }
+.anteprima svg { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; transform: translate(-50%, -50%); overflow: visible; }
+.anteprima small { position: absolute; left: 14px; bottom: 10px; font-size: 8.6px; color: rgba(246,247,243,.55); font-weight: 520; }
+.manopole { padding: 18px 18px; border-right: 1px solid rgba(255,255,255,.06); }
+.manopole h4, .codice-p h4 { font-size: 9px; font-weight: 650; letter-spacing: .12em; font-stretch: 125%; color: rgba(246,247,243,.5); margin-bottom: 12px; }
+.manopola { display: grid; grid-template-columns: 1fr 44px; gap: 2px 10px; margin-bottom: 12px; color: #d9e6e1; }
+.manopola b { font: 600 8.6px 'JetBrains Mono', monospace; color: var(--p-200); }
+.manopola output { font: 500 8.6px 'JetBrains Mono', monospace; color: var(--tungsteno); text-align: right; grid-row: 1; grid-column: 2; }
+.manopola input { grid-column: 1 / 3; width: 100%; accent-color: #ff8a3d; }
+.manopola input[type=color] { height: 22px; border: 0; padding: 0; background: none; }
+.codice-p { padding: 18px 16px; font: 400 8.8px/1.7 'JetBrains Mono', monospace; color: #d9e6e1; white-space: pre; overflow: hidden; }
+.codice-p .c { color: #6f8f8a; } .codice-p .k { color: var(--p-200); }
+.codice-p .v { color: var(--tungsteno); border-radius: 2px; transition: background .5s; }
+.codice-p .v.cambia { background: rgba(255,138,61,.28); transition: none; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>Make it yours</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>A</span></span><span class="riga"><span>playground</span></span></h1>
+  <div class="a banco" id="banco" data-tieni>
+    <div class="anteprima" id="anteprima"><svg id="gemma" viewBox="0 0 32 32"></svg><small>The mark being born. Tap to replay.</small></div>
+    <div class="manopole" id="manopole"><h4>KNOBS</h4></div>
+    <div class="codice-p" id="codice"><h4>THE LOADER, AS A PLAYGROUND</h4></div>
+  </div>
+  <div class="a piede" style="left:40px" data-entra>MAKE IT YOURS</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, RIDOTTO, penne } = AB;
+/* ---- i valori veri della nascita del marchio (marchioCheNasce, src/scripts/app.js) ---- */
+const V = [
+  ['SPINTA', 8, 0, 20, 1, 'how far each face comes from'],
+  ['GIRO', 35, 0, 180, 5, 'how much each face turns'],
+  ['DURATA', 0.9, 0.2, 2.5, 0.05, 'seconds for the faces'],
+  ['SFALSA', 0.07, 0, 0.4, 0.01, 'seconds between faces'],
+  ['SBOCCIA', 1.8, 0, 5, 0.1, 'overshoot of the middle face'],
+  ['CENTRO', '#ff8a3d', 0, 0, 0, 'the colour of the middle face'],
+];
+const val = Object.fromEntries(V.map(([n, v]) => [n, v]));
+/* il codice: i valori sono pezzi di testo che le manopole riscrivono, solo i loro caratteri */
+const codice = $('#codice');
+const riga = (h) => html('div', '', codice, h);
+const vs = {};
+const v = (n) => `<span class="v" data-v="${n}">${val[n]}</span>`;
+riga('<span class="c">/* ---- values to change ---- */</span>');
+V.forEach(([n]) => riga(`<span class="k">const</span> ${n} = ${n === 'CENTRO' ? `'${v(n)}'` : v(n)};`));
+riga(' ');
+riga('<span class="c">/* the faces arrive, each from its side */</span>');
+riga('tl.from([f1, f2, f3, f4], {');
+riga(`  x: (i) =&gt; [-1, 1, 1, -1][i] * ${v('SPINTA')},`);
+riga(`  rotation: (i) =&gt; [-1, 1, -1, 1][i] * ${v('GIRO')},`);
+riga(`  duration: ${v('DURATA')}, stagger: ${v('SFALSA')},`);
+riga("  ease: 'expo.out' }, 0.1)");
+riga(`.from(f5, { scale: 0, ease: 'back.out(${v('SBOCCIA')})' }, 0.38);`);
+codice.querySelectorAll('[data-v]').forEach((s) => { (vs[s.dataset.v] ||= []).push(s); });
+
+/* ---- le manopole ---- */
+const man = $('#manopole');
+V.forEach(([n, v0, a, b, passo, cosa]) => {
+  const l = html('label', 'manopola', man, `<b>${n}</b><output>${v0}</output><input ${n === 'CENTRO' ? 'type="color"' : `type="range" min="${a}" max="${b}" step="${passo}"`} value="${v0}" aria-label="${cosa}">`);
+  const inp = l.querySelector('input'), out = l.querySelector('output');
+  inp.addEventListener('input', () => {
+    val[n] = n === 'CENTRO' ? inp.value : +inp.value;
+    out.textContent = val[n];
+    /* la manopola riscrive solo i suoi caratteri nel codice, e il codice si illumina dove è cambiato */
+    vs[n].forEach((s) => { s.textContent = val[n]; s.classList.add('cambia'); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove('cambia'))); });
+    rinasci();
+  });
+});
+
+/* ---- l'anteprima: il rombo vero, rifatto coi valori del codice ---- */
+const svg = $('#gemma');
+let r = null, film = null, attesa = null;
+function costruisci() {
+  svg.innerHTML = ''; r = AB.rombo(svg);
+  r.f[4].setAttribute('fill', val.CENTRO);
+  [r.b, r.bd].forEach((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+  film = gsap.timeline({ paused: true })
+    .from(r.f.slice(0, 4), { x: (i) => [-1, 1, 1, -1][i] * val.SPINTA, y: (i) => [-1, -1, 1, 1][i] * val.SPINTA, rotation: (i) => [-1, 1, -1, 1][i] * val.GIRO,
+      scale: .6, autoAlpha: 0, transformOrigin: '50% 50%', duration: val.DURATA, ease: 'expo.out', stagger: val.SFALSA, immediateRender: true }, .1)
+    .from(r.f[4], { scale: 0, rotation: 90, transformOrigin: '50% 50%', duration: .75, ease: `back.out(${val.SBOCCIA})`, immediateRender: true }, .38)
+    .to([r.b, r.bd], { strokeDashoffset: 0, duration: .85, ease: 'power2.inOut', stagger: .12 }, .28);
+}
+function rinasci() { attesa && attesa.kill(); attesa = gsap.delayedCall(.18, () => { costruisci(); if (RIDOTTO) film.progress(1); else film.play(0); }); }
+costruisci(); film.progress(1);
+$('#anteprima').addEventListener('click', () => { costruisci(); film.play(0); });
+
+const f = AB.foglio('sopra', true);
+f.nota(40, 274, 'turn a knob: the code rewrites itself', 'pennarello', -2, 1.8, 20);
+f.nota(410, 1052, 'the real values of the loader, turned into knobs', 'penna', -1, 2.4, 16);
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#banco', { y: 60, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.3)' }, .5)
+  .from('.manopola', { x: -14, autoAlpha: 0, duration: .5, stagger: .06 }, 1.0)
+  .from('#codice > div', { autoAlpha: 0, duration: .25, stagger: .04 }, 1.1)
+  .add(() => { costruisci(); if (!RIDOTTO) film.play(0); }, 1.3);
+});
+</script>
+</body>
+</html>

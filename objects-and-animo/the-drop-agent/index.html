@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The drop agent · Objects and Animo · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 92px; text-align: right; }
+.vetrino { position: absolute; left: 36px; top: 300px; width: 722px; padding: 8px 8px 0; background: #f7f3ea; box-shadow: 0 2px 2px rgba(40,25,5,.14), 0 18px 30px -14px rgba(40,25,5,.5); }
+.vetrino iframe { display: block; width: 706px; height: 420px; border: 0; background: #e9ecef; }
+.vetrino .poster { position: absolute; left: 8px; top: 8px; width: 706px; height: 420px; background: #e9ecef url(../immagini/agente-goccia.webp) center / cover no-repeat; pointer-events: none; }
+.vetrino figcaption { display: flex; justify-content: space-between; padding: 7px 2px 8px; font-size: 9px; font-weight: 640; }
+.vetrino figcaption span { font-weight: 500; color: #6b665e; }
+.anim { left: 36px; top: 784px; width: 722px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.anim div { padding: 12px 12px 10px; background: var(--carta-chiara); box-shadow: 0 8px 14px -8px rgba(40,25,5,.4); }
+.anim b { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; font-stretch: 112%; }
+.anim b small { font: 500 8.6px 'JetBrains Mono', monospace; color: #a8440c; }
+.anim p { font-size: 8.6px; line-height: 1.4; color: #4a4640; margin-top: 5px; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>Objects and Animo</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>The drop</span></span><span class="riga"><span>agent</span></span></h1>
+  <figure class="vetrino" id="vetrino" data-tieni><iframe id="d1" title="The drop agent, live"></iframe><div class="poster"></div><figcaption>The drop agent, live in Three.js <span>Click it: it jumps</span></figcaption></figure>
+  <div class="a anim" id="anim"></div>
+  <div class="a piede" style="left:40px" data-entra>OBJECTS AND ANIMO</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, FERMO, penne } = AB;
+const fr = $('#d1');
+const accendi = () => { if (!fr.src) { fr.src = '../../demo/3d/agente-goccia/visore/?l=en'; fr.addEventListener('load', () => gsap.to('.vetrino .poster', { autoAlpha: 0, duration: .6, delay: .8 })); } };
+/* le quattro animazioni dentro il GLB, con la loro durata (src/data/oggetti.ts) */
+const A = [['fluttua', '4 s', 'It gently rises and sinks, breathes with a slight squash, turns a little and blinks; the droplets bob out of step.'],
+  ['lavora', '2 s', 'Working: it hops on the spot twice a second, squashing at each touchdown, and turns this way and that.'],
+  ['dorme', '6 s', 'Sleeping: a little lower and tilted, eyes closed, breathing slowly; the small parts drift closer.'],
+  ['salto', '1.2 s', 'It winds up, jumps with a full spin and lands with a squash; the droplets follow a beat later.']];
+const anim = A.map(([n, t, d], i) => { const c = html('div', '', $('#anim'), `<b>${n}<small>${t}</small></b><p>${d}</p>`); gsap.set(c, { rotation: [-1, .7, -.5, 1][i] }); AB.alzati(c, { y: -6, s: 1.04 }); return c; });
+const f = AB.foglio('sopra', true);
+f.nota(40, 744, 'the four animations inside the file, by name', 'pennarello', -2, 2.0, 18);
+f.nota(40, 250, 'turn it with the pointer', 'penna', -1.5, 1.8, 17);
+AB.alzati($('#vetrino'), { y: -4, s: 1.01 });
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#vetrino', { y: 60, autoAlpha: 0, rotation: 3, duration: 1.0, ease: 'back.out(1.4)' }, .5)
+  .from(anim, { y: 40, autoAlpha: 0, duration: .7, ease: 'back.out(1.6)', stagger: .08 }, 1.0);
+if (FERMO) accendi();
+return { via: accendi, ridotto: accendi };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animo · Objects and Animo · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.pagina { background: #072a29; color: var(--bianco); }
+.luce { position: absolute; inset: 0; background: radial-gradient(45% 38% at 50% 46%, rgba(255,138,61,.22), transparent 70%); }
+.titolo { left: 36px; top: 96px; font-size: 128px; color: #f6f7f3; }
+.animo { left: 222px; top: 290px; width: 350px; height: 350px; cursor: pointer; }
+.testo { left: 40px; top: 720px; width: 330px; color: rgba(246,247,243,.78); }
+.lista { left: 410px; top: 720px; width: 344px; }
+.lista li { list-style: none; display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(246,247,243,.12); font-size: 9.4px; line-height: 1.4; color: rgba(246,247,243,.78); }
+.lista b { color: var(--tungsteno-chiaro); font-weight: 650; }
+.piede { color: rgba(246,247,243,.6); }
+.grana { mix-blend-mode: screen; opacity: .12; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="luce"></div>
+  <div class="a testa" style="color:#f6f7f3" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="left:40px;top:82px;color:var(--tungsteno-chiaro)" data-entra>Objects and Animo</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>Animo</span></span></h1>
+  <svg class="a animo tocca" id="animo" viewBox="-2 -2 36 36" data-tieni></svg>
+  <div class="a testo" id="testo"><p>The mark with two eyes. You write what you are looking for, an elegant loader for a pastry shop, and Animo answers with the animations that fit, and only those of Animorio. Point at him, click him, tickle him.</p></div>
+  <ul class="a lista" id="lista">
+    <li><b>Breathes</b>and blinks</li>
+    <li><b>Follows you</b>with his eyes, wherever the pointer goes</li>
+    <li><b>Thinks</b>rolling a quarter turn at a time, eyes kept straight</li>
+    <li><b>Found it</b>a hop, with happy eyes</li>
+    <li><b>Doesn't get it</b>tilts his head</li>
+    <li><b>Thank you</b>his cheeks show</li>
+  </ul>
+  <div class="a piede" style="left:40px" data-entra>OBJECTS AND ANIMO</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, el, HOVER, RIDOTTO, penne } = AB;
+/* Animo: il rombo del marchio con gli occhi di animo/sorgente/chat.js */
+const s = $('#animo');
+const ombra = el('ellipse', { cx: 16, cy: 34, rx: 9, ry: 1.4, fill: '#000', opacity: .35 }, s);
+const corpo = el('g', {}, s);
+const r = AB.rombo(corpo);
+const occhi = el('g', {}, corpo);
+const occhio = (x) => {
+  const g = el('g', { transform: `translate(${x} 15.6)` }, occhi);
+  const palp = el('g', {}, g);
+  el('ellipse', { rx: 1.6, ry: 2.35, fill: '#07201f' }, palp);
+  el('ellipse', { cx: -.5, cy: -.9, rx: .5, ry: .62, fill: '#fff' }, palp);
+  const felice = el('path', { d: 'M-1.8 .6 Q0 -1.9 1.8 .6', fill: 'none', stroke: '#07201f', 'stroke-width': .85, 'stroke-linecap': 'round', opacity: 0 }, g);
+  return { g, palp, felice };
+};
+const O = [occhio(13), occhio(19)];
+const guance = el('path', { d: 'M10.2 19.2h1.8M20 19.2h1.8', stroke: '#c8243a', 'stroke-width': .7, 'stroke-linecap': 'round', opacity: 0 }, occhi);
+gsap.set(corpo, { svgOrigin: '16 30' });
+
+/* respira e sbatte le palpebre */
+const respiro = gsap.to(corpo, { scaleY: 1.03, scaleX: .985, svgOrigin: '16 30', duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
+const palpebre = () => { gsap.to(O.map((o) => o.palp), { scaleY: .1, duration: .07, yoyo: true, repeat: 1, transformOrigin: '50% 50%' }); gsap.delayedCall(gsap.utils.random(2.2, 4.5), palpebre); };
+/* segue il puntatore con gli occhi */
+const pag = $('#pagina');
+if (HOVER && !RIDOTTO) pag.addEventListener('pointermove', (e) => {
+  const b = s.getBoundingClientRect(); const dx = (e.clientX - (b.left + b.width / 2)) / b.width, dy = (e.clientY - (b.top + b.height / 2)) / b.height;
+  gsap.to(O.map((o) => o.palp), { x: gsap.utils.clamp(-1.1, 1.1, dx * 2), y: gsap.utils.clamp(-.9, .9, dy * 2), duration: .3 });
+  gsap.to(corpo, { rotation: gsap.utils.clamp(-6, 6, dx * 10), svgOrigin: '16 30', duration: .6 });
+});
+/* il clic: salta con gli occhi felici */
+const felice = (si) => { O.forEach((o) => { gsap.to(o.palp, { autoAlpha: si ? 0 : 1, duration: .1 }); gsap.to(o.felice, { opacity: si ? 1 : 0, duration: .1 }); }); };
+s.addEventListener('click', () => {
+  if (RIDOTTO) return;
+  felice(true);
+  gsap.timeline({ onComplete: () => felice(false) })
+    .to(corpo, { scaleY: .86, scaleX: 1.08, duration: .12, svgOrigin: '16 30' })
+    .to(corpo, { y: -7, scaleY: 1.08, scaleX: .94, rotation: 0, duration: .26, ease: 'power2.out' })
+    .to(ombra, { attr: { rx: 6 }, opacity: .2, duration: .26 }, '<')
+    .to(corpo, { y: 0, scaleY: 1, scaleX: 1, duration: .55, ease: 'bounce.out' })
+    .to(ombra, { attr: { rx: 9 }, opacity: .35, duration: .4 }, '<');
+});
+/* il solletico: passandoci sopra si dimena e arrossisce */
+if (HOVER) s.addEventListener('pointerenter', () => { if (RIDOTTO) return; gsap.fromTo(corpo, { x: 0 }, { keyframes: [{ x: -.6 }, { x: .6 }, { x: -.4 }, { x: .4 }, { x: 0 }], duration: .4 }); gsap.to(guance, { opacity: 1, duration: .2, yoyo: true, repeat: 1, repeatDelay: .8 }); });
+
+const f = AB.foglio('sopra', true);
+f.nota(560, 300, 'click me', 'pennarello', 4, 2.2, 22, '#ffb27a');
+f.freccia([[600, 340], [590, 380], [560, 410]], { ...penne.gesso, strokeWidth: 1.4 }, 2.3);
+const nascita = AB.nascita(r, AB.lampoIn(r.g));
+tl.from('.luce', { opacity: 0, duration: 1.4 }, 0)
+  .from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1 }, .2)
+  .add(() => nascita.play(0), .4)
+  .from(occhi, { scale: 0, svgOrigin: '16 16', duration: .5, ease: 'back.out(2.4)' }, 1.4)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, 1.0)
+  .from('#lista li', { x: -14, autoAlpha: 0, duration: .5, stagger: .06 }, 1.2)
+  .add(() => { if (!RIDOTTO) { respiro.play(); palpebre(); } }, 2.0);
+return { fermo() { nascita.progress(1); }, ridotto() { nascita.progress(1); } };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gli agenti</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/mona-sans@5.3.0/standard.css">
+  <link rel="stylesheet" href="../../agenti/visore/style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <!-- un agente da solo: si gira verso il puntatore, e se lo clicchi salta -->
+  <main class="palco" data-palco data-quale="goccia">
+    <canvas class="palco__tela" data-tela></canvas>
+    <p class="attesa" data-attesa></p>
+    <p class="nota" data-nota></p>
+  </main>
+  <script type="module" src="../../agenti/visore/script.js"></script>
+</body>
+</html>

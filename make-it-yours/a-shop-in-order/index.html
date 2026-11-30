@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A shop, in order · Make it yours · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 96px; text-align: right; }
+.testo { right: 40px; top: 300px; width: 300px; text-align: right; }
+.mappa { left: 0; top: 380px; width: 794px; height: 690px; }
+.tappa { font: 600 10px 'Mona Sans', sans-serif; font-stretch: 108%; fill: #141210; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>Make it yours</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>A shop,</span></span><span class="riga"><span>in order</span></span></h1>
+  <div class="a testo" id="testo"><p>The e-commerce box, walked through: seventy-seven parts, from the age check at the door to the stores on the map. Here are some of them, on the path a shopper takes.</p></div>
+  <svg class="a mappa" id="mappa" viewBox="0 0 794 690"></svg>
+  <div class="a piede" style="left:40px" data-entra>MAKE IT YOURS</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, el, RIDOTTO, penne } = AB;
+/* alcune parti del pacchetto E-commerce, nel loro ordine (src/data/pacchetti.ts) */
+const TAPPE = ['At the door, the age check', 'The header', 'The shop menu', 'The home page', 'The shop window', 'Product cards', 'The product on stage',
+  'Choosing the size', 'Comparing', 'Add to cart', 'The cart', 'Checkout', 'Payment, done', 'Delivery', 'Returns and refunds', 'After the order', 'The stores on the map'];
+const s = $('#mappa'); const rc = rough.svg(s);
+/* il sentiero: una serpentina che scende la pagina */
+const d = 'M60 40 C300 0 560 60 720 70 S760 200 560 210 S120 200 80 300 S200 430 420 420 S760 420 730 540 S420 650 120 640';
+const guida = el('path', { d, fill: 'none', stroke: 'none' }, s);
+const L = guida.getTotalLength();
+const sentiero = rc.path(d, { ...penne.matita, strokeWidth: 1.4, roughness: 1.2, strokeLineDash: [7, 6], seed: 9 });
+s.appendChild(sentiero);
+const punti = TAPPE.map((t, i) => {
+  const p = guida.getPointAtLength(L * (i + .5) / TAPPE.length);
+  const g = el('g', {}, s);
+  el('path', { d: `M${p.x} ${p.y - 6} ${p.x + 6} ${p.y} ${p.x} ${p.y + 6} ${p.x - 6} ${p.y}Z`, fill: '#ece4d6', stroke: '#141210', 'stroke-width': 1.2 }, g);
+  const su = i % 2 === 0;
+  const tx = el('text', { x: p.x + (p.x > 600 ? -10 : 10), y: p.y + (su ? -12 : 20), class: 'tappa', 'text-anchor': p.x > 600 ? 'end' : 'start' }, g);
+  tx.textContent = t;
+  return { g, p, l: L * (i + .5) / TAPPE.length };
+});
+/* chi compra: il rombo arancio che percorre il sentiero e accende le tappe */
+const chi = el('path', { d: 'M0 -9 9 0 0 9 -9 0Z', fill: '#ff8a3d', stroke: '#141210', 'stroke-width': 1.2 }, s);
+const corsa = { l: 0 };
+const cammina = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1 })
+  .fromTo(corsa, { l: 0 }, { l: L, duration: 12, ease: 'none', onUpdate: () => {
+    const p = guida.getPointAtLength(corsa.l); chi.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    punti.forEach((q) => q.g.firstChild.setAttribute('fill', corsa.l >= q.l ? '#ff8a3d' : '#ece4d6'));
+  } });
+const f = AB.foglio('sopra', true);
+f.nota(40, 330, 'the shopper, from the door to the map', 'pennarello', 2, 2.2, 18);
+const pz = sentiero.querySelectorAll('path');
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from('#testo p', { y: 18, autoAlpha: 0, duration: .9 }, .5)
+  .from(pz, { opacity: 0, duration: 1.0 }, .9)
+  .from(punti.map((q) => q.g), { scale: 0, transformOrigin: '50% 50%', autoAlpha: 0, duration: .4, ease: 'back.out(2)', stagger: .07 }, 1.1)
+  .add(() => { if (!RIDOTTO) cammina.play(0); }, 2.4);
+gsap.set(chi, { attr: { transform: `translate(${guida.getPointAtLength(0).x} ${guida.getPointAtLength(0).y})` } });
+});
+</script>
+</body>
+</html>

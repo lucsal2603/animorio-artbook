@@ -27,6 +27,18 @@ window.ARTBOOK_PAGINE = [
   ['the-journal/the-column-shutter/', 'The column shutter', '#ece4d6', 'The journal'],
   ['the-journal/crav-burgers/', 'Crav Burgers', '#f5e3cd', 'The journal'],
   ['the-journal/the-burger-stack/', 'The burger stack', '#ece4d6', 'The journal'],
+  ['make-it-yours/', 'Make it yours', '#ece4d6', 'Make it yours'],
+  ['make-it-yours/a-playground/', 'A playground', '#ece4d6', 'Make it yours'],
+  ['make-it-yours/eight-kinds-of-site/', 'Eight kinds of site', '#ece4d6', 'Make it yours'],
+  ['make-it-yours/a-shop-in-order/', 'A shop, in order', '#ece4d6', 'Make it yours'],
+  ['objects-and-animo/', 'Objects', '#0b0a08', 'Objects and Animo'],
+  ['objects-and-animo/the-drop-agent/', 'The drop agent', '#ece4d6', 'Objects and Animo'],
+  ['objects-and-animo/animo/', 'Animo', '#072a29', 'Objects and Animo'],
+  ['objects-and-animo/how-animo-understands/', 'How Animo understands', '#ece4d6', 'Objects and Animo'],
+  ['the-studio/', 'The studio', '#ece4d6', 'The studio'],
+  ['the-studio/the-rules/', 'The rules', '#ece4d6', 'The studio'],
+  ['the-end/colophon/', 'Colophon', '#ece4d6', 'The end'],
+  ['the-end/', 'The end', '#041b1a', 'The end'],
 ];
 /* I fogli del libro, come in un libro vero: il davanti è una pagina destra, il dietro la pagina sinistra della
    doppia pagina dopo. 'risguardo' è il retro della copertina, petrolio coi rombi stampati.
@@ -34,7 +46,9 @@ window.ARTBOOK_PAGINE = [
    [Petrol and tungsten | The pill], [The library | Eleven families], [The rearing ribbon | How the ribbon works],
    [How the ink works | Ink that reveals], [The components | Six departments], [On the bench | How they move],
    [How the card turns | The card and the ticket], [The journal | How we take a site apart],
-   [Hayler | The column shutter], [Crav Burgers | The burger stack]. */
+   [Hayler | The column shutter], [Crav Burgers | The burger stack], [Make it yours | A playground],
+   [Eight kinds of site | A shop, in order], [Objects | The drop agent], [Animo | How Animo understands],
+   [The studio | The rules], [Colophon | The end], e chiuso: la quarta di copertina. */
 window.ARTBOOK_FOGLI = [
   { fronte: 0, retro: 'risguardo' },
   { fronte: 1, retro: 2 },
@@ -49,7 +63,14 @@ window.ARTBOOK_FOGLI = [
   { fronte: 19, retro: 20 },
   { fronte: 21, retro: 22 },
   { fronte: 23, retro: 24 },
-  { fronte: 25, retro: 'risguardo' },
+  { fronte: 25, retro: 26 },
+  { fronte: 27, retro: 28 },
+  { fronte: 29, retro: 30 },
+  { fronte: 31, retro: 32 },
+  { fronte: 33, retro: 34 },
+  { fronte: 35, retro: 36 },
+  /* l'ultimo foglio: girato, il libro si chiude e mostra la quarta di copertina */
+  { fronte: 37, retro: 'quarta' },
 ];
 /* la doppia pagina in cui sta una pagina: [sinistra, destra] (numeri delle pagine, o 'risguardo') */
 window.ARTBOOK_DOPPIA = (p) => {

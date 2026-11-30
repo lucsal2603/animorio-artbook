@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Animo understands · Objects and Animo · Animorio, the artbook</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../comune/artbook.css">
+<style>
+.titolo { right: 40px; top: 96px; font-size: 80px; text-align: right; }
+.flusso { left: 40px; top: 330px; width: 460px; }
+.passo { position: relative; margin-bottom: 26px; padding: 12px 14px; background: var(--carta-chiara); box-shadow: 0 8px 14px -8px rgba(40,25,5,.35); font-size: 9.8px; line-height: 1.45; color: #2a2723; }
+.passo b { display: block; font-size: 11px; font-weight: 700; font-stretch: 112%; color: var(--inchiostro); margin-bottom: 3px; }
+.passo.domanda { background: #072a29; color: #f6f7f3; font-size: 13px; font-weight: 560; }
+.passo.domanda b { color: var(--tungsteno-chiaro); }
+.fuori { left: 530px; top: 360px; width: 224px; padding: 14px; transform: rotate(2deg); }
+.fuori h4 { font-size: 10px; font-weight: 680; font-stretch: 118%; margin-bottom: 8px; }
+.fuori p { font-size: 9.4px; line-height: 1.45; color: #4a4640; margin-bottom: 8px; }
+.fuori q { display: block; font-size: 11px; font-weight: 620; color: var(--inchiostro); quotes: none; }
+.frecce { left: 0; top: 0; width: 794px; height: 1104px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="scena">
+<div class="pagina" id="pagina">
+  <div class="carta-luce"></div>
+  <div class="a testa" style="left:auto;right:40px;text-align:right" data-entra>ANIMORIO<span>The Art of Digital Motion</span></div>
+  <div class="a etichetta" style="right:40px;top:82px" data-entra>Objects and Animo</div>
+  <h1 class="a titolo" id="titolo"><span class="riga"><span>How Animo</span></span><span class="riga"><span>understands</span></span></h1>
+  <div class="a flusso" id="flusso"></div>
+  <div class="foglietto fuori" id="fuori">
+    <h4>Off topic</h4>
+    <p>A general question that does not talk about websites:</p>
+    <q>What's the weather like in Milan?</q>
+    <p style="margin-top:8px">gets an honest answer: he only knows the animations of Animorio, and if it looks like something useful for a site, here are a few.</p>
+  </div>
+  <div class="a piede" style="left:40px" data-entra>OBJECTS AND ANIMO</div>
+  <div class="a piede" style="right:40px" data-entra>ANIMORIO</div>
+</div>
+</div>
+
+<script src="../../comune/js/gsap.min.js"></script>
+<script src="../../comune/js/rough.js"></script>
+<script src="../../comune/pagine.js"></script>
+<script src="../../comune/ponti.js"></script>
+<script src="../../comune/artbook.js"></script>
+<script>
+AB.avvia((tl) => {
+const { $, html, penne } = AB;
+/* come funziona Animo: animo/LEGGIMI.md */
+const PASSI = [
+  ['A question', 'An elegant loader for my pastry shop', 'domanda'],
+  ['Its meaning', 'A small model on Workers AI turns the sentence into 1024 numbers. It writes nothing: it only says how alike two sentences are.'],
+  ['Compared', 'In the browser, with the meaning of every published piece, in Italian and in English.'],
+  ['Joined to the search', 'The same engine as the site’s search bar, with its synonyms and its typos.'],
+  ['The roles', 'Loader, menu, button: the role named in the question brings those pieces forward.'],
+  ['The answer', 'The pieces that fit, and for each one why: the things you see in its demo that match the question.'],
+];
+const passi = PASSI.map(([t, d, c]) => html('div', 'passo' + (c ? ' ' + c : ''), $('#flusso'), `<b>${t}</b>${d}`));
+passi.forEach((p, i) => gsap.set(p, { rotation: [-.8, .6, -.5, .7, -.6, .5][i] }));
+const f = AB.foglio('frecce', true);
+/* le frecce fra un passo e l'altro, disegnate dopo che i passi hanno preso il loro posto */
+{
+  const pg = $('#pagina').getBoundingClientRect(), k = pg.width / 794;
+  passi.slice(0, -1).forEach((p, i) => {
+    const a = p.getBoundingClientRect(), b = passi[i + 1].getBoundingClientRect();
+    const x = (a.left - pg.left) / k + 40 + (i % 2) * 18, y1 = (a.bottom - pg.top) / k + 2, y2 = (b.top - pg.top) / k - 3;
+    f.freccia([[x, y1], [x + 6, (y1 + y2) / 2], [x, y2]], { ...penne.biro, strokeWidth: 1, seed: 70 + i }, 1.2 + i * .18);
+  });
+}
+f.nota(40, 905, 'no text written by a machine: every sentence he says is ours', 'penna', -2, 2.4, 16);
+AB.alzati($('#fuori'), { y: -6, s: 1.03 });
+tl.from('[data-entra]', { y: 14, autoAlpha: 0, duration: .8, stagger: .05 }, .1)
+  .from('.titolo .riga > span', { yPercent: 105, duration: 1.1, stagger: .09 }, .2)
+  .from(passi, { x: -24, autoAlpha: 0, duration: .6, ease: 'back.out(1.6)', stagger: .18 }, .7)
+  .from('#fuori', { y: 50, rotation: 10, autoAlpha: 0, duration: 1.0, ease: 'back.out(1.4)' }, 1.6);
+});
+</script>
+</body>
+</html>
