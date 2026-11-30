@@ -32,7 +32,7 @@
   /* ---- i fogli e le loro facce ---- */
   const faccia = (padre, cls, contenuto, lato) => {
     const el = div('faccia ' + cls, padre);
-    const x = { el, contenuto, lato, iframe: null, pronta: false, coda: null, entrata: false, stato: null };
+    const x = { el, contenuto, lato, iframe: null, pronta: false, coda: null, entrata: false, stato: null, foto: null, tipo: null };
     if (contenuto === 0) el.appendChild($('#copertina'));
     else if (contenuto === 'risguardo') el.classList.add('risguardo');
     else if (contenuto === 'quarta') { el.classList.add('quarta-faccia'); el.appendChild($('#quarta')); }
@@ -55,10 +55,46 @@
     fr.title = P[x.contenuto][1];
     fr.setAttribute('scrolling', 'no');
     fr.style.background = P[x.contenuto][2];
+    /* sul telefono la pagina vera si carica sotto la sua foto e prende il suo posto solo quando è pronta */
+    if (LEGGERO) fr.style.opacity = '0';
     x.el.insertBefore(fr, x.ombra);
     x.iframe = fr; x.pronta = false; x.stato = null;
   }
-  function scarica(x) { if (!x || !x.iframe) return; x.iframe.remove(); x.iframe = null; x.pronta = false; x.coda = null; x.entrata = false; x.stato = null; }
+  function scarica(x) {
+    if (!x) return;
+    x.coda = null; x.entrata = false;
+    if (!x.iframe) return;
+    x.iframe.remove(); x.iframe = null; x.pronta = false; x.stato = null;
+  }
+  /* ---- sul telefono: le foto delle pagine ----
+     Safari su iPhone chiude la pagina quando la memoria finisce («si è verificato un errore ripetuto»), e ogni pagina
+     vera è un documento intero, con le sue animazioni. Così sul telefono le pagine vere sono solo le due aperte: quelle
+     accanto, e quelle sul foglio che gira, sono foto (foto/<pagina>-inizio.webp, com'è un attimo prima di entrare, e
+     -fine.webp, com'è finita), leggere da tenere e da far girare. */
+  function foto(x, tipo) {
+    if (!x || typeof x.contenuto !== 'number' || x.contenuto === 0) return;
+    if (!x.foto) {
+      x.foto = document.createElement('img'); x.foto.className = 'foto'; x.foto.alt = ''; x.foto.decoding = 'async';
+      x.el.insertBefore(x.foto, x.ombra);
+    }
+    if (x.tipo !== tipo) { x.tipo = tipo; x.foto.src = RADICE + 'foto/' + x.contenuto + '-' + tipo + '.webp'; }
+    x.foto.style.visibility = '';
+  }
+  function togliFoto(x) { if (x && x.foto) { x.foto.remove(); x.foto = null; x.tipo = null; } }
+  /* le due pagine aperte partono insieme, quando sono pronte tutte e due: quello che passa sopra la piega resta unito */
+  function partiInsieme() {
+    const vis = [sinistra(), destra()].filter((y) => y && y.iframe);
+    if (!vis.every((y) => y.pronta)) return;
+    vis.forEach((y) => {
+      const w = y.iframe.contentWindow;
+      if (y.stato) w.postMessage({ artbook: true, comando: y.stato }, '*');
+      if (y.coda) { w.postMessage({ artbook: true, comando: y.coda }, '*'); y.coda = null; }
+      if (y.iframe.style.opacity === '0') {
+        const fr = y.iframe;
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (y.iframe !== fr) return; fr.style.opacity = ''; if (y.foto) y.foto.style.visibility = 'hidden'; }));
+      }
+    });
+  }
   /* una pagina che non si vede dorme: le sue animazioni si fermano e le demo vive dentro si spengono. Mentre il foglio
      gira, quella che se ne va si trattiene (si ferma senza spegnere niente), così il telefono pensa solo al foglio */
   function stato(x, s) {
@@ -69,6 +105,7 @@
   function comanda(x, comando) {
     if (!x || typeof x.contenuto !== 'number' || x.contenuto === 0) return;
     if (x.entrata) return; x.entrata = true;
+    if (LEGGERO) { x.coda = comando; partiInsieme(); return; }
     if (x.pronta) x.iframe.contentWindow.postMessage({ artbook: true, comando }, '*'); else x.coda = comando;
   }
   const facce = () => fogli.flatMap((f) => [f.fronte, f.retro]);
@@ -89,6 +126,7 @@
   let caricaDopo = null;
   function sistema() {
     const ora = new Set([sinistra(), destra()].filter(Boolean));
+    if (LEGGERO) return sistemaLeggero(ora);
     const servono = new Set([...ora, fogli[g] && fogli[g].retro, fogli[g + 1] && fogli[g + 1].fronte, fogli[g - 1] && fogli[g - 1].fronte, fogli[g - 2] && fogli[g - 2].retro].filter(Boolean));
     clearTimeout(caricaDopo);
     fogli.forEach((x, k) => {
@@ -99,24 +137,42 @@
       [x.fronte, x.retro].forEach((y) => { if (!servono.has(y)) scarica(y); else if (ora.has(y) || !LEGGERO) carica(y); });
     });
     facce().forEach((y) => stato(y, ora.has(y) ? 'sveglia' : 'dorme'));
-    /* sul telefono le vicine arrivano dopo, una alla volta, e mai mentre un foglio gira */
-    if (LEGGERO) {
-      const resto = [...servono].filter((y) => !y.iframe && typeof y.contenuto === 'number' && y.contenuto > 0);
-      const una = () => {
-        if (girando) { caricaDopo = setTimeout(una, 400); return; }
-        const y = resto.shift(); if (!y) return;
-        carica(y); stato(y, 'dorme'); caricaDopo = setTimeout(una, 500);
-      };
-      caricaDopo = setTimeout(una, 1600);
-    }
     gsap.set(sposta, { x: g === 0 ? CHIUSO : g === F.length ? -CHIUSO : 0 });
+  }
+  /* sul telefono: vere solo le due pagine aperte; foto quelle che si scoprono girando avanti (com'erano prima di
+     entrare) e indietro (finite); il resto non c'è proprio */
+  function sistemaLeggero(ora) {
+    const avanti = [fogli[g] && fogli[g].retro, fogli[g + 1] && fogli[g + 1].fronte];
+    const indietro = [fogli[g - 1] && fogli[g - 1].fronte, fogli[g - 2] && fogli[g - 2].retro];
+    fogli.forEach((x, k) => {
+      x.f.style.visibility = k === g - 1 || k === g ? 'visible' : 'hidden';
+      x.f.style.zIndex = k < g ? 10 + k : 100 - k;
+      x.angolo = k < g ? -180 : 0;
+      posa(x, x.angolo);
+      [x.fronte, x.retro].forEach((y) => {
+        if (ora.has(y)) {
+          if (!y.iframe || !y.pronta || y.iframe.style.opacity === '0') foto(y, y.tipo || 'inizio');
+          carica(y); stato(y, 'sveglia');
+          /* arrivata dalla sua foto vuota entra, dalla foto finita si mostra finita (anche un foglio che ricade) */
+          comanda(y, y.tipo === 'fine' ? 'fine' : 'entra');
+        } else {
+          scarica(y);
+          if (avanti.includes(y)) foto(y, 'inizio'); else if (indietro.includes(y)) foto(y, 'fine'); else togliFoto(y);
+        }
+      });
+    });
+    gsap.set(sposta, { x: g === 0 ? CHIUSO : g === F.length ? -CHIUSO : 0 });
+    partiInsieme();
   }
 
   /* ---- la posa di un foglio a un angolo: rotazione, piega, luce, ombre, quale lato si vede ---- */
   function posa(x, a, piega = 0) {
     x.angolo = a;
     const s = Math.sin(-a * Math.PI / 180), dietro = a < -90;
-    gsap.set(x.f, { rotationY: a, skewY: piega * s, transformOrigin: '0% 50%' });
+    /* fermo, il foglio non è in 3D: aperto non ha trasformazioni, girato è solo specchiato (lo stesso disegno di una
+       rotazione di 180 gradi sulla piega). Così il telefono non tiene in memoria pagine intere in 3D */
+    if (!piega && (a === 0 || a === -180)) { gsap.set(x.f, { clearProps: 'transform' }); x.f.style.transform = a ? 'scaleX(-1)' : ''; }
+    else gsap.set(x.f, { rotationY: a, skewY: piega * s, scaleX: 1, scaleY: 1, rotation: 0, x: 0, y: 0, transformOrigin: '0% 50%' });
     /* quale lato si vede lo decidiamo noi: Chrome non nasconde sempre il lato girato */
     x.fronte.el.style.visibility = dietro ? 'hidden' : '';
     x.retro.el.style.visibility = dietro ? '' : 'hidden';
@@ -165,9 +221,15 @@
     if (altra) altra.f.style.visibility = 'visible';
     x.f.style.visibility = 'visible';
     const dopo = [sinistra(g + verso), destra(g + verso)].filter(Boolean);
-    dopo.forEach((y) => { carica(y); stato(y, 'sveglia'); });
-    stato(verso > 0 ? x.fronte : x.retro, 'trattieni');
-    if (LEGGERO) [sinistra(), destra()].forEach((y) => { if (y && !dopo.includes(y)) stato(y, 'trattieni'); });
+    if (LEGGERO) {
+      /* sul telefono gira solo carta: le pagine che se ne vanno diventano la loro foto finita, quelle che arrivano
+         sono già foto; le pagine vere arrivano a foglio fermo */
+      [sinistra(), destra()].forEach((y) => { if (y && !dopo.includes(y)) { foto(y, 'fine'); scarica(y); } });
+      dopo.forEach((y) => { if (!y.iframe) foto(y, verso > 0 ? 'inizio' : 'fine'); });
+    } else {
+      dopo.forEach((y) => { carica(y); stato(y, 'sveglia'); });
+      stato(verso > 0 ? x.fronte : x.retro, 'trattieni');
+    }
     gsap.to('#apri', { autoAlpha: 0, y: 20, duration: .3 });
     gsap.to(gola, { opacity: 1, duration: .4 });
   }
@@ -382,7 +444,7 @@
     const base = (px, py) => aSchermo((y.lato === 'dx' ? PAG : 0) + px, py);
     const id = 'f' + m.id;
     switch (m.tipo) {
-      case 'pronta': y.pronta = true; if (y.stato) y.iframe.contentWindow.postMessage({ artbook: true, comando: y.stato }, '*'); if (y.coda) { const c = y.coda; y.coda = null; y.iframe.contentWindow.postMessage({ artbook: true, comando: c }, '*'); } break;
+      case 'pronta': y.pronta = true; if (LEGGERO) { partiInsieme(); break; } if (y.stato) y.iframe.contentWindow.postMessage({ artbook: true, comando: y.stato }, '*'); if (y.coda) { const c = y.coda; y.coda = null; y.iframe.contentWindow.postMessage({ artbook: true, comando: c }, '*'); } break;
       case 'vai': { const d = window.ARTBOOK_DOPPIA(y.contenuto); if (d) vaiA(gsap.utils.clamp(0, MAXG, g + Math.sign(m.passo) * Math.ceil(Math.abs(m.passo) / 2))); break; }
       case 'vaiA': { const d = window.ARTBOOK_DOPPIA(m.pagina); if (d) vaiA(d.giri); break; }
       case 'tasto': tasto(m.key); break;

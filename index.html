@@ -17,8 +17,9 @@
 /* quale lato si vede lo decide libro.js dall'angolo */
 .faccia { position: absolute; inset: 0; overflow: hidden; }
 .fronte { box-shadow: 14px 26px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.14); }
-.retro { transform: rotateY(180deg); box-shadow: -14px 26px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.14); }
+.retro { transform: scaleX(-1); box-shadow: -14px 26px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.14); }
 .faccia iframe { position: absolute; left: 0; top: 0; width: 794px; height: 1104px; border: 0; display: block; }
+.faccia .foto { position: absolute; left: 0; top: 0; width: 794px; height: 1104px; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 /* il risguardo: petrolio coi rombi del marchio stampati, e la luce calda della pagina accanto che ci arriva sopra */
 .risguardo { background-color: #072a29;
   background-image: radial-gradient(70% 45% at 100% 30%, rgba(255,138,61,.16), transparent 70%),

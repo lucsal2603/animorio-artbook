@@ -11,6 +11,8 @@
   const indice = Math.max(0, PAGINE.findIndex(([p]) => RADICE + p === qui));
 
   const FERMO = /[?&]fermo/.test(location.search);
+  /* ?fermo&inizio: la pagina ferma com'è un attimo prima di entrare (le foto del libro sul telefono) */
+  const INIZIO = FERMO && /[?&]inizio/.test(location.search);
   const LIBRO = /[?&]libro/.test(location.search) && window.parent !== window;
   const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOVER = matchMedia('(hover: hover)').matches;
@@ -269,7 +271,8 @@
       };
       /* tutta già al suo posto: per chi torna indietro, la pagina si vede finita mentre il foglio scende */
       const finita = () => { if (entrata) return; entrata = true; tl.progress(1); if (RIDOTTO) { pezzo.ridotto ? pezzo.ridotto() : pezzo.fermo && pezzo.fermo(); } else if (pezzo.via) LEGGERO ? alTocco(pezzo.via) : pezzo.via(); };
-      if (FERMO) { tl.progress(1); pezzo.fermo && pezzo.fermo(); }
+      if (INIZIO) { /* resta all'inizio */ }
+      else if (FERMO) { tl.progress(1); pezzo.fermo && pezzo.fermo(); }
       else {
         addEventListener('message', (e) => {
           if (e.source !== window.parent || !e.data || !e.data.artbook) return;
